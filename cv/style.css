@@ -32,7 +32,8 @@ a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
 
 /* Header: name, contacts and PDF on the left, the whole portrait as a rectangle on the right (as in the PDF) */
 .cv-head{max-width:var(--cv-width);margin:0 auto;padding:2.6rem 2.5rem 0;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:2rem}
-.cv-photo{flex:none;width:168px;height:auto;border-radius:10px;border:1px solid var(--border-strong)}
+/* same frame and sizes as the portrait on the homepage (index.html, .profile-image-wrap): 10.5rem is 168px at the 16px root and grows with the text on wide screens */
+.cv-photo{flex:none;width:10.5rem;height:auto;border-radius:10px;border:1px solid var(--border-strong)}
 .cv-id{min-width:0}
 .cv-name{font-family:var(--font-display);font-size:2.4rem;font-weight:700;line-height:1.1;color:var(--text-primary)}
 .cv-role{font-size:0.95rem;font-weight:700;color:var(--teal-dark);margin:0.3rem 0 0.75rem}
@@ -114,7 +115,7 @@ sup{font-size:0.7em;line-height:0}
 @media(max-width:600px){
     .topbar-id .sep,.topbar-id .affil{display:none}
     .cv-head{flex-direction:column;align-items:flex-start;gap:1rem}
-    .cv-photo{width:128px}
+    .cv-photo{width:8rem}
     .cv-name{font-size:2rem}
     .cv-item{grid-template-columns:minmax(0,1fr)}
     .cv-label{padding-top:0}
