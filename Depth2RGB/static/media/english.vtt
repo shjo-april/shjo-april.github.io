@@ -1,0 +1,54 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.300
+Input Background (RGB) shows the empty yard.
+Compare Background Depth with the ladder placement.
+
+00:00:02.300 --> 00:00:04.200
+Stage-1 Composite Depth reveals the rails and rungs.
+The yard remains visible through the gaps.
+
+00:00:04.200 --> 00:00:09.800
+Stage-1 Composite Depth stays fixed as the RGB panel
+replays all 28 estimates from the same run.
+
+00:00:09.800 --> 00:00:12.000
+Output Composite Result (RGB) shows the ladder in the yard.
+
+00:00:12.000 --> 00:00:14.300
+The reference cat is standing. Input Background (RGB)
+shows the floor where the placement mask is drawn.
+
+00:00:14.300 --> 00:00:16.200
+Stage-1 Composite Depth shows the cat reclining on the floor.
+
+00:00:16.200 --> 00:00:21.800
+With that depth held fixed, the eyes and fur become
+distinct across 28 saved clean-image estimates.
+
+00:00:21.800 --> 00:00:24.000
+Output Composite Result (RGB) shows the reclining cat.
+
+00:00:24.000 --> 00:00:35.000
+Supervising features of the completed scene reduces depth error
+inside the object and at its boundary. The same pattern holds
+when training is matched.
+
+00:00:35.000 --> 00:00:43.000
+A frozen decoder predicts Stage-1 Composite Depth once.
+The renderer uses it to generate the Output Composite Result (RGB).
+
+00:00:43.000 --> 00:00:54.000
+Supplying depth helps. Training on depth structure and RGB-depth
+consistency together gives the lowest error of the variants
+shown.
+
+00:00:54.000 --> 00:01:04.000
+With one fixed renderer, Stage-1 Composite Depth improves
+on heuristic fusion. Its full-frame advantage over a blank
+input is inconclusive.
+
+00:01:04.000 --> 00:01:11.000
+For the picture frame, compare Stage-1 Composite Depth with
+Ground-Truth Composite Depth. Feature supervision has higher
+interior and boundary error than decoded-depth supervision.
