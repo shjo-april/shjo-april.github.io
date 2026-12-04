@@ -148,13 +148,13 @@
         .pub-list{display:flex;flex-direction:column;gap:1.5rem}
         .pub-group-label{font-size:0.78rem;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:-0.7rem}
         .pub-card+.pub-group-label{margin-top:1.1rem}
-        .pub-card{display:grid;grid-template-columns:230px 1fr;gap:1.8rem;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;transition:all var(--transition);opacity:0;transform:translateY(20px)}
+        .pub-card{display:grid;grid-template-columns:13.75rem minmax(0,1fr);align-items:center;gap:clamp(16px,2vw,26px);padding:12px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;transition:all var(--transition);opacity:0;transform:translateY(20px)}
         .pub-card.animate-in{opacity:1;transform:translateY(0);transition:opacity 0.5s ease,transform 0.5s ease,border-color 0.3s,background 0.3s}
         .pub-card:hover{border-color:var(--border-strong);background:var(--bg-card-hover)}
-        .pub-image{position:relative;border-radius:10px;overflow:hidden;background:var(--bg-secondary)}
-        .pub-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 0.6s ease}
-        .pub-card:hover .pub-image img{transform:scale(1.04)}
-        .pub-badge{position:absolute;top:8px;left:8px;font-family:var(--font-mono);font-size:0.68rem;font-weight:600;padding:0.15em 0.45em;border-radius:4px;letter-spacing:0.04em;z-index:2}
+        /* card thumbnails are 1250x1000 (5:4): 13.75rem wide and 11rem tall, the height of the text block since every card has a link row; the venue badge sits above the title */
+        .pub-image{position:relative;width:100%;aspect-ratio:5/4;align-self:center;border-radius:6px;overflow:hidden;background:var(--bg-secondary)}
+        .pub-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+        .pub-badge{align-self:flex-start;margin-bottom:0.5rem;font-family:var(--font-mono);font-size:0.68rem;font-weight:600;padding:0.15em 0.45em;border-radius:4px;letter-spacing:0.04em}
         .pub-badge.award{background:var(--honor);color:#fff}
         .pub-badge.conference{background:var(--teal-dark);color:#fff}
         .pub-badge.preprint{background:rgba(110,124,135,0.92);color:#fff}
@@ -175,6 +175,8 @@
         .pub-links{display:flex;gap:0.4rem;flex-wrap:wrap}
         .pub-link{font-family:var(--font-mono);font-size:0.74rem;padding:0.3em 0.7em;border-radius:5px;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-secondary);transition:all 0.3s;display:inline-flex;align-items:center;gap:0.3em}
         .pub-link:hover{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-tint)}
+        /* placeholder until the paper is on arXiv; keeps every card's link row */
+        .pub-link.pending{opacity:0.55;pointer-events:none}
 
         /* Industry Impact */
         .impact-list{display:flex;flex-direction:column;gap:1.2rem}
@@ -267,8 +269,6 @@
             .news-col:last-child{padding-left:0}
         }
         @media(max-width:768px){
-            .pub-card{grid-template-columns:1fr}
-            .pub-image{aspect-ratio:16/8}
             .impact-card{grid-template-columns:1fr;gap:1.1rem}
             .impact-patents{grid-template-columns:1fr;gap:0.6rem}.impact-patents-label{text-align:left}
             .dual-grid{grid-template-columns:1fr;gap:2rem}
@@ -276,6 +276,8 @@
             /* the first screen gets the same side padding as the sections below, so the biography has the full text width on phones */
             .hero-row,.news-row{padding-left:1.2rem;padding-right:1.2rem}
         }
+        /* phones: the thumbnail stacks above the text */
+        @media(max-width:620px){.pub-card{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}}
         /* the portrait gets its small size (128px) at the same width as on the CV page */
         @media(max-width:600px){.profile-image-wrap{width:8rem}}
         @media(max-width:400px){.topbar-links{gap:0.2rem 0.7rem}.topbar-links a{letter-spacing:0.02em}}
@@ -441,8 +443,9 @@
         <div class="pub-list">
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge award">ICLR'26 Oral</span><img src="./assets/img/TRACE.png" alt="TRACE" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/TRACE.png" alt="TRACE" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge award">ICLR'26 Oral</span>
                     <div class="pub-title">TRACE: Your Diffusion Model is Secretly an Instance Edge Detector</div>
                     <div class="pub-authors"><strong>Sanghyun Jo*</strong>, Ziseok Lee*, Wooyeol Lee, Jonghyun Choi, Jaesik Park&#8224;, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">International Conference on Learning Representations (ICLR), 2026.</div>
@@ -461,8 +464,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge award">ACCV'26 Oral</span><img src="./index_files/CoP.png" alt="CoP" loading="lazy"></div>
+                <div class="pub-image"><img src="./index_files/CoP.png" alt="CoP" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge award">ACCV'26 Oral</span>
                     <div class="pub-title">One Click per Cell Type Suffices: Training-free Group Interaction for Cell Instance Segmentation</div>
                     <div class="pub-authors"><strong>Sanghyun Jo</strong>, Seo Jin Lee, Seohyung Hong, Yoorim Gang, Hyeongsub Kim, Hyungseok Seo&#8224;, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">Asian Conference on Computer Vision (ACCV), 2026.</div>
@@ -477,8 +481,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ECCV'26</span><img src="./assets/img/ISAC.png" alt="ISAC" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/ISAC.png" alt="ISAC" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ECCV'26</span>
                     <div class="pub-title">ISAC: Training-Free Instance-to-Semantic Attention Control for Multi-Instance Generation</div>
                     <div class="pub-authors"><strong>Sanghyun Jo*&#8224;</strong>, Wooyeol Lee*, Ziseok Lee*, Jonghyun Choi, Jaesik Park, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">European Conference on Computer Vision (ECCV), 2026.</div>
@@ -496,8 +501,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ECCV'26</span><img src="./assets/img/EraseLoRA.png" alt="EraseLoRA" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/EraseLoRA.png" alt="EraseLoRA" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ECCV'26</span>
                     <div class="pub-title">EraseLoRA: MLLM-Driven Foreground Exclusion and Background Subtype Aggregation for Dataset-Free Object Removal</div>
                     <div class="pub-authors"><strong>Sanghyun Jo*&#8224;</strong>, Donghwan Lee*, Eunji Jung*, Seong Je Oh, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">European Conference on Computer Vision (ECCV), 2026.</div>
@@ -515,8 +521,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ICML'26</span><img src="./assets/img/ACE.png" alt="ACE" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/ACE.png" alt="ACE" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ICML'26</span>
                     <div class="pub-title">On the Collapse of Generative Paths: A Criterion and Correction for Diffusion Steering</div>
                     <div class="pub-authors">Ziseok Lee*&#8224;, Minyeong Hwang*, Wooyeol Lee, <strong>Sanghyun Jo</strong>, Jihyung Ko, Young Bin Park, Jae-Mun Choi, Eunho Yang&#8224;, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">International Conference on Machine Learning (ICML), 2026.</div>
@@ -532,8 +539,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">MICCAI'26</span><img src="./assets/img/GeneRAG.png" alt="GeneRAG" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/GeneRAG.png" alt="GeneRAG" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">MICCAI'26</span>
                     <div class="pub-title">GeneRAG: A Retrieval-Augmented Framework for Spatially Resolved Gene Expression Prediction</div>
                     <div class="pub-authors">Hyeongsub Kim, Sihyun Kim, Minyoung Cho, <strong>Sanghyun Jo</strong>, Minhyeong Lee, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">International Conference on Medical Image Computing and Computer Assisted Intervention (MICCAI), 2026.</div>
@@ -547,8 +555,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ICCV'25</span><img src="./assets/img/COIN.png" alt="COIN" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/COIN.png" alt="COIN" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ICCV'25</span>
                     <div class="pub-title">COIN: Confidence Score-Guided Distillation for Annotation-Free Cell Segmentation</div>
                     <div class="pub-authors"><strong>Sanghyun Jo*</strong>, Seo Jin Lee*, Seungwoo Lee, Seohyung Hong, Hyungseok Seo&#8224;, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">IEEE/CVF International Conference on Computer Vision (ICCV), 2025.</div>
@@ -564,8 +573,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ICCV'25</span><img src="./assets/img/ELECT.png" alt="ELECT" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/ELECT.png" alt="ELECT" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ICCV'25</span>
                     <div class="pub-title">Early Timestep Zero-Shot Candidate Selection for Instruction-Guided Image Editing</div>
                     <div class="pub-authors">Joowon Kim*, Ziseok Lee*, Donghyeon Cho, <strong>Sanghyun Jo</strong>, Yeonsung Jung, Kyungsu Kim&#8224;, Eunho Yang&#8224;</div>
                     <div class="pub-venue">IEEE/CVF International Conference on Computer Vision (ICCV), 2025.</div>
@@ -581,8 +591,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ECCV'24</span><img src="./assets/img/DHR.png" alt="DHR" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/DHR.png" alt="DHR" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ECCV'24</span>
                     <div class="pub-title">DHR: Dual Features-Driven Hierarchical Rebalancing in Inter- and Intra-Class Regions for Weakly-Supervised Semantic Segmentation</div>
                     <div class="pub-authors"><strong>Sanghyun Jo</strong>, Fei Pan, In-Jae Yu, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">European Conference on Computer Vision (ECCV), 2024.</div>
@@ -598,8 +609,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ECCV'24</span><img src="./assets/img/TTD.png" alt="TTD" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/TTD.png" alt="TTD" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ECCV'24</span>
                     <div class="pub-title">TTD: Text-Tag Self-Distillation Enhancing Image-Text Alignment in CLIP to Alleviate Single Tag Bias</div>
                     <div class="pub-authors"><strong>Sanghyun Jo*</strong>, Soohyun Ryu*, Sungyub Kim, Eunho Yang, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">European Conference on Computer Vision (ECCV), 2024.</div>
@@ -617,8 +629,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ICCV'23</span><img src="./assets/img/MARS.png" alt="MARS" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/MARS.png" alt="MARS" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ICCV'23</span>
                     <div class="pub-title">MARS: Model-agnostic Biased Object Removal without Additional Supervision for Weakly-Supervised Semantic Segmentation</div>
                     <div class="pub-authors"><strong>Sanghyun Jo</strong>, In-Jae Yu, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">IEEE/CVF International Conference on Computer Vision (ICCV), 2023.</div>
@@ -635,8 +648,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge conference">ICIP'21</span><img src="./assets/img/PuzzleCAM.png" alt="PuzzleCAM" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/PuzzleCAM.png" alt="PuzzleCAM" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge conference">ICIP'21</span>
                     <div class="pub-title">Puzzle-CAM: Improved Localization via Matching Partial and Full Features</div>
                     <div class="pub-authors"><strong>Sanghyun Jo</strong>, In-Jae Yu&#8224;</div>
                     <div class="pub-venue">IEEE International Conference on Image Processing (ICIP), 2021.</div>
@@ -670,8 +684,9 @@
             <div class="pub-group-label">Under Review</div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge review">Under Review</span><img src="./assets/img/D2R.png" alt="D2R" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/D2R.png" alt="D2R" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing</div>
                     <div class="pub-authors"><strong>Sanghyun Jo&#8224;</strong>, Chae Yeon Lim, Donghwan Lee, Sihyun Kim, Soo Ye Kim, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv:2610.09125</div>
@@ -686,8 +701,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge review">Under Review</span><img src="./assets/img/ReState.png" alt="ReState" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/ReState.png" alt="ReState" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">ReState: Noise-Level-Aware State Correction for Training-Free Object Removal in Few-Step Diffusion Models</div>
                     <div class="pub-authors">Donghwan Lee*, <strong>Sanghyun Jo*</strong>, Sihyun Kim, Ziseok Lee, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv:2610.21287</div>
@@ -701,44 +717,51 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge review">Under Review</span><img src="./assets/img/AmCo.png" alt="AmCo" loading="lazy" style="object-fit:contain"></div>
+                <div class="pub-image"><img src="./assets/img/AmCo.png" alt="AmCo" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">Compose Once, Sample Many: Amortized Composition of Diffusion Models</div>
                     <div class="pub-authors">Jaehyeon Kim, <strong>Sanghyun Jo</strong>, Ziseok Lee, Haneul Choi, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/OQER.png" alt="OQER" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">Fixing the Errors That Flip Answers: Output-Weighted Low-Rank Correction for Quantized Vision-Language Models</div>
                     <div class="pub-authors">Jihyung Ko, <strong>Sanghyun Jo</strong>, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/ReFOCUS.png" alt="ReFOCUS" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">ReFOCUS: Object-Centric Learning and Reframing for Multi-View Object Insertion</div>
                     <div class="pub-authors">Chae Yeon Lim*, <strong>Sanghyun Jo*</strong>, Seong Je Oh*, Donghwan Lee, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag lead">Co-First Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge review">Under Review</span><img src="./assets/img/PatchGate.png" alt="PatchGate" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/PatchGate.png" alt="PatchGate" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">PatchGate: Narrowing the Verbalization Gap with Intrinsic Object Inventories in Frozen Vision-Language Models</div>
                     <div class="pub-authors">Jihyung Ko*, Eunji Jung*, Hyeongsub Kim, Ziseok Lee, Jae Won Cho, <strong>Sanghyun Jo&#8224;</strong>, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv:2608.21819</div>
@@ -751,8 +774,9 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge review">Under Review</span><img src="./assets/img/EditedEndpoints.png" alt="Edited Endpoints" loading="lazy" style="object-fit:contain"></div>
+                <div class="pub-image"><img src="./assets/img/EditedEndpoints.png" alt="Edited Endpoints" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">Edited Endpoints as Selective Goals for Image-to-Video Generation</div>
                     <div class="pub-authors">Sihyun Kim, <strong>Sanghyun Jo&#8224;</strong>, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv:2610.39179</div>
@@ -766,54 +790,58 @@
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/ReSwap.png" alt="ReSwap" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">ReSwap: Do Image Editing Judges Match Changes to the Request?</div>
                     <div class="pub-authors">Sihyun Kim, <strong>Sanghyun Jo</strong>, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/HistFlow.png" alt="HistFlow" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">HistFlow: Transcriptional Optical Flow with Histological Priors Toward a Histopathology World Model</div>
                     <div class="pub-authors">Hyeongsub Kim, <strong>Sanghyun Jo</strong>, Minyoung Cho, Sihyun Kim, Minhyeong Lee, Seohyung Hong, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/LesionEvidence.png" alt="Lesion Evidence" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">When Decodable Lesion Evidence Does Not Change the Answer: Auditing and Supplementing Whole-Slide Pathology VLMs</div>
                     <div class="pub-authors">Seohyung Hong, Jihyung Ko, <strong>Sanghyun Jo</strong>, Hyeongsub Kim, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
             <div class="pub-card" data-animate>
-                <div class="pub-image">
-                    <span class="pub-badge review">Under Review</span>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--font-mono);font-size:0.85rem;letter-spacing:0.12em;">TBD</div>
-                </div>
+                <div class="pub-image"><img src="./assets/img/LiftConsensus.png" alt="LiftConsensus" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge review">Under Review</span>
                     <div class="pub-title">LiftConsensus: Lifting 2D Change Evidence into 3D via Multi-View Spatial Consensus for Retail Change Detection</div>
                     <div class="pub-authors">Chae Yeon Lim*&#8224;, JaeHyeon Woo*, <strong>Sanghyun Jo</strong>, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv: TBD</div>
                     <div class="pub-note"><span class="role-tag co">Co-Author</span></div>
+                    <div class="pub-links">
+                        <span class="pub-link pending"><i class="ai ai-arxiv"></i> arXiv (TBD)</span>
+                    </div>
                 </div>
             </div>
 
@@ -821,8 +849,9 @@
 
             <!-- legacy preprint, not under review -->
             <div class="pub-card" data-animate>
-                <div class="pub-image"><span class="pub-badge preprint">Preprint</span><img src="./assets/img/RSEPM.png" alt="RSEPM" loading="lazy"></div>
+                <div class="pub-image"><img src="./assets/img/RSEPM.png" alt="RSEPM" loading="lazy"></div>
                 <div class="pub-info">
+                    <span class="pub-badge preprint">Preprint</span>
                     <div class="pub-title">RecurSeed and EdgePredictMix: Pseudo-Label Refinement Learning for Weakly Supervised Semantic Segmentation across Single- and Multi-Stage Frameworks</div>
                     <div class="pub-authors"><strong>Sanghyun Jo</strong>, In-Jae Yu, Kyungsu Kim&#8224;</div>
                     <div class="pub-venue">arXiv:2204.06754</div>
