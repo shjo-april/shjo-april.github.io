@@ -161,6 +161,67 @@ p { text-wrap: pretty; }
 .figure-caption { margin-top: 14px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .figure-caption sup, .figure-caption sub { line-height: 0; }
 
+/* Figures assembled from separate images inside the usual frame are labelled in the typeface of the
+   paper's figures, with a ruled header above each group of panels. */
+.panel-grid, .example-grid { font-family: 'Times New Roman', Times, serif; color: var(--ink); }
+.panel-grid h4, .example-grid h4 {
+    font-size: 16.5px; font-weight: 700; line-height: 1.3; text-align: center;
+    padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid var(--line-strong);
+}
+.panel-grid figcaption, .example-grid figcaption { font-size: 13.5px; line-height: 1.25; text-align: center; margin-bottom: 6px; }
+
+/* The example at the top of the page: two inputs stacked on the left and one 4:3 stage on the right, where
+   the Stage-1 depth lies over the RGB output up to a divider that the reader drags. The page script reads
+   pointers on the stage; the invisible range input over it serves the keyboard and screen readers.
+   The stage takes the height of the input column, so the first column is sized to make it 4:3:
+   stage width = 2 x input width + k, with k = (14px gap + one 16.875px label line + 6px margin) / 0.75. */
+.example-grid {
+    display: grid; grid-auto-flow: column; grid-template-rows: auto auto;
+    grid-template-columns: calc((100% - 20px - 49.17px) / 3) minmax(0, 1fr); column-gap: 20px;
+}
+.example-inputs { display: grid; gap: 14px; }
+.example-output { display: flex; flex-direction: column; }
+.example-output figcaption { display: flex; justify-content: space-between; align-items: end; gap: 12px; text-align: left; }
+.example-output figcaption span + span { text-align: right; }
+.compare {
+    position: relative; flex: 1; overflow: hidden; --top: 62%; --bottom: 32%; --mid: 47%;
+    cursor: ew-resize; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
+}
+.compare img { position: absolute; inset: 0; height: 100%; object-fit: cover; pointer-events: none; }
+.compare img + img { clip-path: polygon(0 0, var(--top) 0, var(--bottom) 100%, 0 100%); }
+.compare::after {
+    content: ''; position: absolute; inset: 0; background: #fff; pointer-events: none;
+    clip-path: polygon(calc(var(--top) - 1px) 0, calc(var(--top) + 1px) 0, calc(var(--bottom) + 1px) 100%, calc(var(--bottom) - 1px) 100%);
+}
+.compare-grip {
+    position: absolute; left: var(--mid); top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    background: #fff; border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: 0 1px 4px rgba(16, 24, 31, 0.3);
+    color: var(--teal-dark); pointer-events: none;
+}
+.compare-grip::before, .compare-grip::after {
+    content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg);
+}
+.compare-grip::after { transform: rotate(-135deg); }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.compare:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+/* Five equal panels in one row, with a group header above the first two and the last three.
+   Headers and panels sit on separate grid rows and align at the bottom, so a label that wraps
+   moves neither the header rules nor the images out of line. */
+.panel-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 12px; align-items: end; }
+.panel-grid h4 { grid-row: 1; grid-column: span var(--span); }
+.panel-grid figure { grid-row: 2; }
+.panel-key {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 16px;
+    font-family: 'Times New Roman', Times, serif; font-size: 14.5px; line-height: 1.4; color: var(--ink);
+}
+.panel-key span { white-space: nowrap; }
+.panel-key i {
+    display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px;
+    border: 1px solid var(--line-strong); background: var(--c);
+}
+
 /* ---------- key insight ---------- */
 .insight { background: var(--panel); border-left: 5px solid var(--teal); border-radius: 0 18px 18px 0; padding: 32px 40px; margin-top: 52px; }
 .insight-label {
@@ -235,6 +296,19 @@ p { text-wrap: pretty; }
     .lab-logo img { height: 80px; width: auto; }
     .figure-frame { padding: 14px 16px; }
     .figure-frame img.tbl { width: 100%; }
+}
+@media (max-width: 700px) {
+    /* the panel groups stack: each header takes a full row, then two photographs or three maps;
+       the width is capped so that a photograph is never drawn larger than its 234px source */
+    .panel-grid { grid-template-columns: repeat(6, 1fr); gap: 0 10px; max-width: 478px; margin-inline: auto; }
+    .panel-grid h4 { grid-row: auto; grid-column: 1 / -1; }
+    .panel-grid h4 ~ h4, .example-grid h4 ~ h4 { margin-top: 20px; }
+    .panel-grid figure { grid-row: auto; grid-column: span 2; }
+    .panel-grid figure:nth-of-type(-n+2) { grid-column: span 3; }
+    /* the example stacks as well: both inputs side by side, then the stage at its own 4:3 */
+    .example-grid { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
+    .example-inputs { grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
+    .compare { flex: none; aspect-ratio: 4 / 3; }
 }
 @media (max-width: 560px) {
     body { font-size: 16.5px; }

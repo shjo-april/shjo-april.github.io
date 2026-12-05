@@ -103,6 +103,40 @@
     <div class="container">
         <div class="figure-block" data-animate>
             <div class="figure-frame">
+                <div class="example-grid">
+                    <h4>Input Setup</h4>
+                    <div class="example-inputs">
+                        <figure>
+                            <figcaption>Reference Object (RGB)</figcaption>
+                            <img src="static/images/example_reference.webp" width="640" height="480" alt="Reference photograph of a brown teddy bear sitting on asphalt">
+                        </figure>
+                        <figure>
+                            <figcaption>Input Background (RGB) +&nbsp;Mask</figcaption>
+                            <img src="static/images/example_background_mask.webp" width="640" height="480" alt="Bare rock in front of shrubs, with a blue mask over the place where the bear will sit">
+                        </figure>
+                    </div>
+                    <h4>D2R Output</h4>
+                    <figure class="example-output">
+                        <figcaption><span>Stage-1 Composite Depth</span><span>Output Composite Result (RGB)</span></figcaption>
+                        <div class="compare">
+                            <img src="static/images/example_composite_rgb.webp" width="1280" height="960" alt="Output composite: the teddy bear sits on the rock">
+                            <img src="static/images/example_composite_depth.webp" width="1280" height="960" alt="Stage-1 composite depth: the head, body and paws of the bear stand in front of the rock">
+                            <span class="compare-grip"></span>
+                            <input type="range" min="0" max="100" step="0.5" value="47" aria-label="Divider between Stage-1 Composite Depth, on the left, and Output Composite Result (RGB), on the right">
+                        </div>
+                    </figure>
+                </div>
+            </div>
+            <p class="figure-caption">
+                <strong>Three inputs, one composite.</strong>
+                From a reference object, a background, and a mask, D2R first predicts the depth of the completed scene,
+                then renders RGB with that depth held fixed. Drag the divider to compare the two.
+                The example is an insertion case from the category-disjoint split of AnyInsertion++.
+            </p>
+        </div>
+
+        <div class="figure-block" data-animate>
+            <div class="figure-frame">
                 <img src="static/images/teaser.jpg" alt="D2R predicts composite depth first and then generates RGB, while closed- and open-source baselines generate RGB in one shot">
             </div>
             <p class="figure-caption">
@@ -114,7 +148,7 @@
         </div>
 
         <figure class="figure-block" id="presentation" style="scroll-margin-top: 72px">
-            <video controls playsinline preload="metadata" width="1280" height="720" style="display: block; width: 100%; height: auto" aria-labelledby="presentation-caption">
+            <video controls playsinline preload="metadata" width="1280" height="720" poster="static/media/presentation-poster.jpg" style="display: block; width: 100%; height: auto" aria-labelledby="presentation-caption">
                 <source src="static/media/depth-to-rgb.mp4" type="video/mp4">
                 <track src="static/media/english.vtt" kind="captions" srclang="en" label="English">
                 <a href="static/media/depth-to-rgb.mp4">Watch the presentation (MP4)</a>
@@ -369,6 +403,52 @@
             </p>
         </div>
 
+        <div class="figure-block" id="relative-background-depth" style="scroll-margin-top: 72px" data-animate>
+            <h3>An Insertion Changes Relative Depth Beyond the Mask</h3>
+            <div class="figure-frame">
+                <div class="panel-grid">
+                    <h4 style="--span:2">Photographs</h4>
+                    <figure>
+                        <figcaption>Input Background (RGB) +&nbsp;Mask</figcaption>
+                        <img src="static/images/relative_input_rgb.webp" width="234" height="414" loading="lazy" alt="Appliance display before insertion, with the outline of the region where the refrigerator will stand">
+                    </figure>
+                    <figure>
+                        <figcaption>Paired Scene (RGB)</figcaption>
+                        <img src="static/images/relative_paired_rgb.webp" width="234" height="414" loading="lazy" alt="The same display with the refrigerator in place, beside a wooden cabinet">
+                    </figure>
+                    <h4 style="--span:3">Change from Background Depth</h4>
+                    <figure>
+                        <figcaption>Diffusion Depth</figcaption>
+                        <img src="static/images/relative_change_diffusion.webp" width="234" height="414" loading="lazy" alt="Diffusion depth baseline: no change anywhere outside the refrigerator">
+                    </figure>
+                    <figure>
+                        <figcaption>D2R (Ours)</figcaption>
+                        <img src="static/images/relative_change_d2r.webp" width="234" height="414" loading="lazy" alt="D2R: the cabinet side at the left turns nearer and the floor at the lower right turns farther">
+                    </figure>
+                    <figure>
+                        <figcaption>Ground Truth</figcaption>
+                        <img src="static/images/relative_change_gt.webp" width="234" height="414" loading="lazy" alt="Ground truth: the same pattern, nearer at the left and farther at the lower right and top">
+                    </figure>
+                </div>
+                <p class="panel-key">
+                    <span><i style="--c:#b64623"></i>Nearer</span>
+                    <span><i style="--c:#f4f4ec"></i>No Change</span>
+                    <span><i style="--c:#236295"></i>Farther</span>
+                    <span><i style="--c:#b1b1b1"></i>Object and Boundary Excluded</span>
+                    <span>Shared Scale: &minus;0.12 to +0.12</span>
+                </p>
+            </div>
+            <p class="figure-caption">
+                <strong>Refrigerator insertion, category-disjoint split.</strong>
+                In the ground truth (estimated depth of the paired photograph), background nearer than the refrigerator shifts nearer
+                (<strong>+0.043</strong> on average) and background farther than it shifts farther (<strong>&minus;0.038</strong>).
+                D2R corrects encoder features and the frozen decoder re-reads the whole scene, recovering both signs
+                (<strong>+0.025</strong>, <strong>&minus;0.023</strong>) in one pass. Our FLUX.1-Fill diffusion depth baseline denoises a depth crop
+                in 28 steps and composites it back, leaving the surroundings at their input depth.
+                Shifts are in aligned relative depth, not physical motion; this is the median of the 7 of 128 edits with opposite shifts above 0.02.
+            </p>
+        </div>
+
         <div class="figure-block" data-animate>
             <h3>Predict Geometry First, Then Hold It Fixed</h3>
             <div class="figure-frame">
@@ -403,6 +483,35 @@
                 <strong>The same Stage-1 depth, four RGB generators.</strong>
                 Adapting SD2, SDXL, Qwen, and FLUX.1-Fill to use the depth condition reduces category-disjoint AbsRel by
                 <strong>18% to 32%</strong> and raises PSNR by <strong>1.08 to 2.13&nbsp;dB</strong> over their pretrained versions.
+            </p>
+        </div>
+
+        <div class="figure-block" data-animate>
+            <h3>Depth Conditioning Also Helps Image Editors</h3>
+            <div class="figure-frame">
+                <img src="static/images/qualitative_editing.jpg" width="1876" height="951" loading="lazy" alt="Cup example on Qwen-Image-2.1-Turbo and FLUX.3-Klein: after RGB-only fine-tuning the hand disappears, and the D2R outputs keep the cup on the palm">
+            </div>
+            <p class="figure-caption">
+                <strong>The same editing inputs on Qwen-Image-2.1-Turbo and FLUX.3-Klein.</strong>
+                RGB-only fine-tuning drops the hand that holds the cup; with the Stage-1 composite depth, both editors rest the cup on the palm.
+                Within each editor, D2R lowers the category-disjoint AbsRel of RGB-only fine-tuning from <strong>0.129 to 0.076</strong> and from
+                <strong>0.154 to 0.071</strong> and raises PSNR by <strong>2.4</strong> and <strong>3.8&nbsp;dB</strong>.
+                The added cost is the Stage-1 predictor, trained once and reused by every backbone (56.5&nbsp;ms at inference).
+                The scores (Table C6 of the revised manuscript) do not identify the evaluation depth maps or establish equal training budgets.
+            </p>
+        </div>
+
+        <div class="figure-block" data-animate>
+            <h3>Application: One Reference, Two Lighting Conditions</h3>
+            <div class="figure-frame">
+                <img src="static/images/qualitative_lighting.jpg" width="1876" height="1713" loading="lazy" alt="The same dog reference placed on a dark table and on a bright floor of one room, with D2R and the RGB-only baseline">
+            </div>
+            <p class="figure-caption">
+                <strong>The same reference and box on a dark table and a bright floor (ComplexCompo).</strong>
+                The RGB-only baseline redraws the surroundings, lets the dog grow beyond the box, and keeps a bright exposure on the dark table.
+                D2R keeps the dog inside the box, preserves the other objects, and takes on the exposure and color tone of each location
+                without a harmonization objective. This is one scene with two placements, and depth guidance does not replace harmonization
+                (Figure D7 of the revised manuscript).
             </p>
         </div>
     </div>
@@ -468,6 +577,45 @@ document.querySelectorAll('.copy-email').forEach(a => {
         });
     });
 });
+
+// ===== Depth / RGB divider =====
+// The depth layer ends at the divider, which leans by up to 15% of the width and stands upright at both ends.
+// The slider takes the keyboard. Pointers are read on the stage, so that a vertical swipe still scrolls the page
+// and only a sideways drag or a tap moves the divider.
+const stage = document.querySelector('.compare');
+const slider = stage.querySelector('input');
+let grab = null;
+function placeDivider(x) {
+    const lean = Math.min(15, x, 100 - x);
+    stage.style.setProperty('--top', (x + lean) + '%');
+    stage.style.setProperty('--bottom', (x - lean) + '%');
+    stage.style.setProperty('--mid', x + '%');
+    slider.setAttribute('aria-valuetext', Math.round(x) + '% depth');
+}
+function followPointer(e) {
+    const box = stage.getBoundingClientRect();
+    const x = Math.min(100, Math.max(0, (e.clientX - box.left) / box.width * 100));
+    slider.value = x;
+    placeDivider(x);
+}
+stage.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    grab = { x: e.clientX, y: e.clientY, live: e.pointerType === 'mouse' };
+    stage.setPointerCapture(e.pointerId);
+    if (grab.live) followPointer(e);
+});
+stage.addEventListener('pointermove', e => {
+    if (!grab) return;
+    grab.live = grab.live || Math.abs(e.clientX - grab.x) > Math.abs(e.clientY - grab.y);
+    if (grab.live) followPointer(e);
+});
+stage.addEventListener('pointerup', e => {
+    if (grab && !grab.live) followPointer(e);
+    grab = null;
+});
+stage.addEventListener('pointercancel', () => { grab = null; });
+slider.addEventListener('input', () => placeDivider(Number(slider.value)));
+placeDivider(Number(slider.value));
 
 // ===== Floating Nav =====
 const nav = document.getElementById('floatingNav');
