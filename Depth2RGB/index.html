@@ -1,643 +1,569 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" id="top">
 <head>
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/site-logo/favicon_32.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="../assets/img/site-logo/favicon_48.png">
-    <link rel="apple-touch-icon" href="../assets/img/site-logo/apple_touch_180.png">
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing</title>
+<meta content="Depth-to-RGB predicts the relative depth of a scene with a reference object in place, then renders the composite under that fixed geometry." name="description"/>
+<meta content="Depth-to-RGB, D2R, object compositing, composite depth, depth estimation, reference-based compositing, diffusion, AnyInsertion++" name="keywords"/>
+<meta content="Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing" property="og:title"/>
+<meta content="D2R predicts the depth of a composite that does not exist yet, then synthesizes RGB under that fixed geometry." property="og:description"/>
+<meta content="website" property="og:type"/><meta content="https://shjo-april.github.io/Depth2RGB/" property="og:url"/>
+<meta content="https://shjo-april.github.io/assets/img/D2R.png" property="og:image"/>
+<meta content="1250" property="og:image:width"/><meta content="1000" property="og:image:height"/>
+<meta content="summary_large_image" name="twitter:card"/><link href="https://shjo-april.github.io/Depth2RGB/" rel="canonical"/>
+<link href="../assets/img/site-logo/favicon_32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="../assets/img/site-logo/favicon_48.png" rel="icon" sizes="48x48" type="image/png"/>
+<link href="../assets/img/site-logo/apple_touch_180.png" rel="apple-touch-icon"/>
+<link href="static/css/style.css" rel="stylesheet"/><script defer="" src="static/js/site.js"></script>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing</title>
-    <meta name="description" content="Depth-to-RGB (D2R): Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing. Under Review.">
-    <meta name="keywords" content="Depth-to-RGB, D2R, object compositing, composite depth, depth estimation, reference-based compositing, diffusion, AnyInsertion++">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing">
-    <meta property="og:description" content="D2R predicts the depth of a composite that does not exist yet, then synthesizes RGB under that fixed geometry.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://shjo-april.github.io/Depth2RGB/">
-    <meta property="og:image" content="https://shjo-april.github.io/assets/img/D2R.png">
-    <meta property="og:image:width" content="1250">
-    <meta property="og:image:height" content="1000">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Academicons & Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
-
-<!-- ===== Floating Nav ===== -->
-<nav class="floating-nav" id="floatingNav">
-    <div class="nav-inner">
-        <span class="nav-logo">Depth-to-RGB</span>
-        <div class="nav-links">
-            <a href="#abstract">Abstract</a>
-            <a href="#method">Method</a>
-            <a href="#results">Results</a>
-            <a href="#analysis">Analysis</a>
-            <a href="#bibtex">BibTeX</a>
-        </div>
+<a class="skip" href="#main">Skip to Content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a aria-label="Depth-to-RGB, back to top" class="wordmark" href="#top"><img alt="" height="28" src="../assets/img/site-logo/logo_28.png" srcset="../assets/img/site-logo/logo_28.png 1x, ../assets/img/site-logo/logo_56.png 2x, ../assets/img/site-logo/logo_84.png 3x" width="28"/><span>Depth-to-RGB</span></a>
+    <nav aria-label="On this page">
+      <a href="#demo">Demo</a><a href="#method">Method</a><a href="#analysis">Analysis</a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="#presentation">Video</a><a href="#bibtex">Citation</a>
+    </nav>
+    <div class="quick">
+      <a class="paper" href="https://arxiv.org/pdf/2610.09125"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h6l4 4v12H5zM11 2v5h4M8 10h4m-4 3h4"/></svg>Paper</a>
+      <a href="https://github.com/shjo-april/Depth2RGB"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 5-5 5 5 5m8-10 5 5-5 5m-3-13L9 18"/></svg>GitHub</a>
     </div>
-</nav>
-
-<!-- ===== Hero: title panel ===== -->
-<header class="hero">
-    <div class="container">
-        <div class="hero-card">
-            <div class="status">Under Review</div>
-
-            <h1 class="hero-title">Depth-to-RGB</h1>
-            <p class="hero-sub">Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing</p>
-
-            <!-- Authors -->
-            <div class="authors">
-                <span class="author"><a href="https://shjo-april.github.io/" target="_blank">Sanghyun Jo</a><sup>1,2,†</sup></span>
-                <span class="author"><a href="https://scholar.google.com/citations?user=irYxDeoAAAAJ&hl=en" target="_blank">Chae Yeon Lim</a><sup>1,2</sup></span>
-                <span class="author"><a href="https://tdrlee.github.io/" target="_blank">Donghwan Lee</a><sup>1</sup></span>
-                <span class="author"><a href="https://openreview.net/profile?id=~Sihyun_Kim3" target="_blank">Sihyun Kim</a><sup>1</sup></span>
-                <span class="author"><a href="https://sites.google.com/view/sooyekim" target="_blank">Soo Ye Kim</a><sup>3</sup></span>
-                <span class="author"><a href="https://aibl.snu.ac.kr/pi-information" target="_blank">Kyungsu Kim</a><sup>1,†</sup></span>
-            </div>
-
-            <!-- Affiliations -->
-            <div class="affils">
-                <span class="affil"><sup>1</sup><img src="static/images/snu.png" srcset="static/images/snu.png 1x, static/images/snu_2x.png 2x" width="38" height="40" alt=""><span>Seoul National University</span></span>
-                <span class="affil"><sup>2</sup><img src="static/images/ogq.png" srcset="static/images/ogq.png 1x, static/images/ogq_2x.png 2x" width="82" height="26" alt="OGQ"></span>
-                <span class="affil"><sup>3</sup><img src="static/images/adobe.svg" width="91" height="24" alt="Adobe"><span>Research</span></span>
-            </div>
-            <div class="author-note"><sup>†</sup> Corresponding authors: <a href="mailto:sanghyun.jo@snu.ac.kr" class="copy-email" title="Click to copy">sanghyun.jo@snu.ac.kr</a>, <a href="mailto:kyskim@snu.ac.kr" class="copy-email" title="Click to copy">kyskim@snu.ac.kr</a></div>
-
-            <!-- Action Buttons -->
-            <div class="hero-actions">
-                <a href="https://arxiv.org/pdf/2610.09125" target="_blank" class="btn btn-primary">
-                    <i class="fa-solid fa-file-pdf"></i><span>Paper</span>
-                </a>
-                <a href="https://arxiv.org/abs/2610.09125" target="_blank" class="btn btn-secondary">
-                    <i class="ai ai-arxiv"></i><span>arXiv</span>
-                </a>
-                <a href="https://github.com/shjo-april/Depth2RGB" target="_blank" class="btn btn-secondary">
-                    <i class="fa-brands fa-github"></i><span>Code</span>
-                </a>
-                <a class="btn btn-secondary btn-disabled" aria-disabled="true" tabindex="-1" title="Coming soon">
-                    <i class="fa-solid fa-database"></i><span>AnyInsertion++</span><span class="soon">Soon</span>
-                </a>
-            </div>
-
-            <a class="lab-logo" href="https://aibl.snu.ac.kr" target="_blank" title="SNU AIBL: Artificial Intelligence &amp; Biomedicine Lab">
-                <img src="static/images/aibl.png" srcset="static/images/aibl.png 1x, static/images/aibl_2x.png 2x" width="119" height="104" alt="AIBL, Seoul National University">
-            </a>
-        </div>
-    </div>
+  </div>
 </header>
-
-<!-- ===== Teaser ===== -->
-<section class="section section-tight">
-    <div class="container">
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <div class="example-grid">
-                    <h4>Input Setup</h4>
-                    <div class="example-inputs">
-                        <figure>
-                            <figcaption>Reference Object (RGB)</figcaption>
-                            <img src="static/images/example_reference.webp" width="640" height="480" alt="Reference photograph of a brown teddy bear sitting on asphalt">
-                        </figure>
-                        <figure>
-                            <figcaption>Input Background (RGB) +&nbsp;Mask</figcaption>
-                            <img src="static/images/example_background_mask.webp" width="640" height="480" alt="Bare rock in front of shrubs, with a blue mask over the place where the bear will sit">
-                        </figure>
-                    </div>
-                    <h4>D2R Output</h4>
-                    <figure class="example-output">
-                        <figcaption><span>Stage-1 Composite Depth</span><span>Output Composite Result (RGB)</span></figcaption>
-                        <div class="compare">
-                            <img src="static/images/example_composite_rgb.webp" width="1280" height="960" alt="Output composite: the teddy bear sits on the rock">
-                            <img src="static/images/example_composite_depth.webp" width="1280" height="960" alt="Stage-1 composite depth: the head, body and paws of the bear stand in front of the rock">
-                            <span class="compare-grip"></span>
-                            <input type="range" min="0" max="100" step="0.5" value="47" aria-label="Divider between Stage-1 Composite Depth, on the left, and Output Composite Result (RGB), on the right">
-                        </div>
-                    </figure>
-                </div>
-            </div>
-            <p class="figure-caption">
-                <strong>Three inputs, one composite.</strong>
-                From a reference object, a background, and a mask, D2R first predicts the depth of the completed scene,
-                then renders RGB with that depth held fixed. Drag the divider to compare the two.
-                The example is an insertion case from the category-disjoint split of AnyInsertion++.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img src="static/images/teaser.jpg" alt="D2R predicts composite depth first and then generates RGB, while closed- and open-source baselines generate RGB in one shot">
-            </div>
-            <p class="figure-caption">
-                <strong>Depth first, then RGB.</strong>
-                D2R predicts composite depth (seventh column) and holds it fixed while generating RGB (eighth).
-                It preserves the reference appearance while matching the target shape and pose; one-shot open- and closed-source
-                baselines miss the target geometry, alter object identity, or modify the surrounding content.
-            </p>
-        </div>
-
-        <figure class="figure-block" id="presentation" style="scroll-margin-top: 72px">
-            <video controls playsinline preload="metadata" width="1280" height="720" poster="static/media/presentation-poster.jpg" style="display: block; width: 100%; height: auto" aria-labelledby="presentation-caption">
-                <source src="static/media/depth-to-rgb.mp4" type="video/mp4">
-                <track src="static/media/english.vtt" kind="captions" srclang="en" label="English">
-                <a href="static/media/depth-to-rgb.mp4">Watch the presentation (MP4)</a>
-            </video>
-            <figcaption class="figure-caption" id="presentation-caption">Depth-to-RGB Video Presentation</figcaption>
-        </figure>
-
-        <div class="insight" data-animate>
-            <div class="insight-label">Key Insight</div>
-            <p class="insight-text">
-                A pretrained depth estimator already knows how to decode scene features into depth.
-                D2R keeps it <strong>frozen</strong> and learns only <strong>reference-conditioned corrections</strong> to the background's features,
-                so the unchanged decoder outputs the depth of a scene that <strong>does not exist yet</strong>.
-                Holding this composite depth fixed during RGB synthesis cuts category-disjoint AbsRel by <strong>43.7%</strong>
-                and improves PSNR by <strong>2.4&nbsp;dB</strong> over the matched RGB baseline.
-            </p>
-        </div>
+<main id="main">
+<div class="wrap">
+  <div class="title-block">
+    <p class="status">Under Review · <a href="https://arxiv.org/abs/2610.09125">arXiv:2610.09125</a></p>
+    <div class="headline"><h1>Depth-to-RGB</h1>
+      <p><span>Repurposing a Frozen Depth Estimator</span> <span>for Geometry-Guided Compositing</span></p>
     </div>
+    <div class="byline">
+      <div><div class="authors">
+<span class="author"><a href="https://shjo-april.github.io/" target="_blank">Sanghyun Jo</a><sup>1,†</sup></span>
+<span class="author"><a href="https://scholar.google.com/citations?user=irYxDeoAAAAJ&amp;hl=en" target="_blank">Chae Yeon Lim</a><sup>1,2</sup></span>
+<span class="author"><a href="https://tdrlee.github.io/" target="_blank">Donghwan Lee</a><sup>1</sup></span>
+<span class="author"><a href="https://openreview.net/profile?id=~Sihyun_Kim3" target="_blank">Sihyun Kim</a><sup>1</sup></span>
+<span class="author"><a href="https://sites.google.com/view/sooyekim" target="_blank">Soo Ye Kim</a><sup>3</sup></span>
+<span class="author"><a href="https://aibl.snu.ac.kr/pi-information" target="_blank">Kyungsu Kim</a><sup>1,†</sup></span>
+</div><p class="corresponding"><strong>† Corresponding Authors</strong> <span><a href="mailto:sanghyun.jo@snu.ac.kr">sanghyun.jo@snu.ac.kr</a> · <a href="mailto:kyskim@snu.ac.kr">kyskim@snu.ac.kr</a></span></p></div>
+      <div class="orgs"><div aria-label="Author affiliations" class="affiliations">
+<span class="institution"><sup>1</sup><img alt="" height="40" src="static/brand/snu.png" srcset="static/brand/snu.png 1x, static/brand/snu_2x.png 2x" width="38"/><span>Seoul National University</span></span>
+<span class="institution"><sup>2</sup><img alt="OGQ" class="ogq-mark" height="26" src="static/brand/ogq.png" srcset="static/brand/ogq.png 1x, static/brand/ogq_2x.png 2x" width="82"/></span>
+<span class="institution"><sup>3</sup><img alt="Adobe" class="adobe-mark" height="24" src="static/brand/adobe.svg" width="91"/><span>Research</span></span>
+</div><a class="lab-link" href="https://aibl.snu.ac.kr/"><img alt="" height="48" src="static/brand/aibl.png" srcset="static/brand/aibl.png 1x, static/brand/aibl_2x.png 2x" width="55"/><span>Artificial Intelligence &amp; Biomedicine Lab <small>Seoul National University</small></span></a></div>
+    </div>
+  </div>
+
+  <section id="demo" aria-labelledby="lead-title">
+    <div class="row-head">
+      <h2 id="lead-title"><span>Can We Replace the Cup</span> <span>&amp; Keep the Hand?</span></h2>
+      <div class="controls demo-controls" role="group" aria-label="Image editor">
+        <button type="button" data-editor="flux" aria-pressed="true"><span class="nb">FLUX.3-Klein</span></button>
+        <button type="button" data-editor="qwen" aria-pressed="false"><span class="nb">Qwen-Image-2.1-Turbo</span></button>
+      </div>
+      <noscript>FLUX.3-Klein</noscript>
+    </div>
+    <div class="cup" id="cup">
+      <div class="group g-input">Input Setup</div>
+      <div class="group g-base">RGB Only</div>
+      <div class="group g-ours"><span class="nb">Depth-to-RGB</span></div>
+      <figure class="ref"><div><img fetchpriority="high" src="static/images/results/cup-reference.webp" alt="Green glass teacup on white"></div><figcaption>Reference Object (RGB)</figcaption></figure>
+      <figure class="bg"><div><img fetchpriority="high" src="static/images/results/cup-background.webp" alt="The blue replacement mask covers a small cup lying across an open palm."></div><figcaption>Input Background (RGB) + Mask</figcaption></figure>
+      <figure class="base"><div><img id="plain" fetchpriority="high" src="static/images/results/cup-flux-rgb.webp" alt="FLUX.3-Klein with RGB-only fine-tuning shows a green cup on bare wood."></div><figcaption class="loss">Hand Missing</figcaption></figure>
+      <figure class="dep"><div><img fetchpriority="high" src="static/paper/cup-depth.png" alt="The depth map shows the fingers extending past the rim of the cup."></div><figcaption><span class="nb">Ground-Truth</span> Composite Depth</figcaption></figure>
+      <figure class="out"><div><img id="guided" fetchpriority="high" src="static/images/results/cup-flux-d2r.webp" alt="FLUX.3-Klein with depth conditioning keeps the open palm and the fingers under the cup."></div><figcaption class="gain">Output Composite Result (RGB)</figcaption></figure>
+    </div>
+    <div class="caption-line">
+      <p>The mask locates the cup. <span class="nb">Depth-to-RGB</span> (D2R) fixes <strong>a depth map of the completed scene</strong> before it renders RGB, and the editor keeps the hand under the cup. This example uses the depth map of the paired target image.</p>
+      <button class="tool zoom" type="button" id="zoom" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6m-3-3v6"/></svg><span>Inspect Contact</span></button>
+    </div>
+    <div class="demo-score" aria-live="polite" aria-atomic="true">
+      <div><strong id="model">FLUX.3-Klein</strong> <span>139 Category-Disjoint Edits</span></div>
+      <div>AbsRel ↓ <b id="error">0.154 to 0.071</b></div>
+      <div>PSNR ↑ <b id="psnr">19.3 to 23.1&nbsp;dB</b></div>
+      <a href="#editors">Figure D8 · Table C6 (Revised Manuscript)</a>
+    </div>
+    <p class="note demo-note">The scores are Table C6 aggregates of the revised manuscript. The example above is an <span class="nb">in-distribution</span> case and is not among the 139 edits. The scores do not identify the evaluation depth maps or establish equal training budgets. Compare within each editor.</p>
+  </section>
+</div>
+
+<section class="wash" id="method">
+  <div class="wrap chapter">
+    <div class="row-head">
+      <h2>From Background Depth to Composite Depth &amp; RGB</h2>
+      <div class="controls" role="group" aria-label="Insertion scene">
+        <button data-scene="bear" aria-pressed="true">Teddy Bear</button>
+        <button data-scene="fork" aria-pressed="false">Fork</button>
+      </div>
+    </div>
+    <p class="intent" id="abstract">The reference supplies the appearance. The mask marks the placement. <strong><span class="nb">Stage-1</span></strong> predicts the completed scene's relative depth in one pass. <strong><span class="nb">Stage-2</span> <span class="nb">Depth-to-RGB</span></strong> reuses that map for all 28 sampling steps.</p>
+    <div class="pair" id="pair">
+      <div class="supply">
+        <figure><img id="ref" loading="lazy" src="static/images/bear/ref.webp" alt="Reference teddy bear"><figcaption>Reference Object (RGB)</figcaption></figure>
+        <figure><img id="mask" loading="lazy" src="static/images/bear/mask.webp" alt="The outline marks the bear's placement on the rock."><figcaption>Placement Mask</figcaption></figure>
+      </div>
+      <div class="plane" id="before">
+        <img class="lower" loading="lazy" src="static/images/bear/bg.webp" alt="The empty rock before insertion">
+        <img class="upper" loading="lazy" src="static/images/bear/before.webp" alt="Depth of the empty rock">
+        <svg class="divider" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="86" y1="0" x2="14" y2="100"/></svg>
+        <span class="label first">Background Depth</span><span class="label last">Input Background (RGB)</span>
+      </div>
+      <div class="plane" id="after">
+        <img class="lower" loading="lazy" src="static/images/bear/rgb.webp" alt="The teddy bear sits on the rock.">
+        <img class="upper" loading="lazy" src="static/images/bear/pred.webp" alt="Predicted depth of the bear on the rock">
+        <svg class="divider" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="86" y1="0" x2="14" y2="100"/></svg>
+        <span class="label first"><span class="nb">Stage-1</span> Composite Depth</span><span class="label last">Output Composite Result (RGB)</span>
+      </div>
+    </div>
+    <div class="view-tools tool">
+      <div class="controls" role="group" aria-label="What to compare">
+        <button data-view="scene" aria-pressed="true">Before &amp; After</button><button data-view="target" aria-pressed="false">Prediction &amp; Target</button>
+      </div>
+      <div class="slider">
+        <button class="plain" id="rgb-mode">RGB</button>
+        <input id="split" aria-label="Depth visible in both images" type="range" min="0" max="100" value="50" step="1">
+        <button class="plain" id="depth-mode">Depth</button>
+      </div>
+      <button class="plain reset" id="reset">Reset Split</button>
+    </div>
+    <p id="scene-note" aria-live="polite">The rock starts empty. The bear's head and paws appear in the predicted depth before the renderer adds the fur and shadow.</p>
+    <div class="learning">
+      <div class="learn-question">
+        <h3>How Can a Frozen Model See a Missing Object?</h3>
+        <p>During training, <strong>depth injectors</strong> learn to move background features toward the features of a paired photo. The same frozen decoder can then read the dog and the sand as one scene.</p>
+        <p class="note">At inference, the paired photo is unnecessary. Only the background, reference and mask are given.</p>
+      </div>
+      <div class="learn-figure">
+        <div><h4>Paired Example</h4>
+          <figure><img loading="lazy" src="static/paper/dog-input.jpg" alt="The placement mask marks where the dog will rest."><figcaption>Input Background (RGB) + Mask</figcaption></figure>
+          <figure><img loading="lazy" src="static/paper/dog-paired.jpg" alt="Paired photograph of the reclining dog. A photo like this is the training target and is not given at inference."><figcaption>Paired Scene (RGB)</figcaption></figure>
+        </div>
+        <div><h4>Same Frozen Decoder</h4>
+          <figure><img loading="lazy" src="static/concept/background-depth.webp" alt="Before feature correction the frozen decoder shows the beach alone."><figcaption>Without Injectors</figcaption></figure>
+          <figure><img loading="lazy" src="static/concept/composite-depth.webp" alt="With the depth injectors the same decoder produces the shape of the dog on the sand."><figcaption class="gain">+ D2R</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <details open id="architecture">
+      <summary>Architecture &amp; Supervision</summary>
+      <div class="two-columns deep">
+        <div>
+          <h3>Learning from a Paired Photograph</h3>
+          <p>At each encoder readout, the injector attends to the background and reference, using the placement mask to guide a residual correction across the full token grid. Training matches these features to the frozen encoder's features of the paired photograph.</p>
+          <p class="formula">F<sub>corrected</sub> = F<sub>background</sub> + ΔF<sub>injector</sub></p>
+          <h3>Training the RGB Renderer</h3>
+          <p>The renderer sees the masked background, the reference and either predicted or paired depth during training. Depth denoising and an <span class="nb">RGB-depth</span> consistency loss teach it to use the map. Only LoRA weights change in the denoiser.</p>
+        </div>
+        <figure><a href="static/images/method-overview.png"><img loading="lazy" width="1511" height="1425" src="static/images/method-overview.png" alt="Two-stage architecture showing feature supervision in the encoder and the fixed depth patch in the rendering canvas"></a><figcaption>Figure 2 · <a href="static/images/method-overview.png">View Full Architecture</a></figcaption></figure>
+      </div>
+    </details>
+  </div>
 </section>
 
-<!-- ===== Motivation: the missing geometric condition ===== -->
-<section class="section section-tint">
-    <div class="container">
-        <h2 class="section-title" data-animate>Motivation</h2>
-        <p class="section-lead" data-animate>
-            A background, a reference, and a 2D mask guide appearance and placement, but they leave the geometry of the completed scene implicit.
-            <strong>We call the missing condition composite depth: the depth of the entire scene after compositing.</strong>
-        </p>
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:432" src="static/images/table_geometry.png" alt="Comparison of geometry conditions used by reference-based compositing methods">
-            </div>
-            <p class="figure-caption">
-                <strong>How existing methods obtain geometry.</strong>
-                Most methods infer it implicitly during RGB denoising. Others reuse the depth of an input image, assemble
-                foreground and background depth by rules, or need a user-posed 3D proxy.
-                D2R predicts composite depth from the standard inputs alone and fixes it before RGB generation.
-            </p>
-        </div>
+<div class="wrap">
+  <section class="chapter" id="analysis">
+    <div class="row-head">
+      <h2 id="relative-background-depth">What Changes Outside the Mask?</h2>
+      <div class="controls" role="group" aria-label="Refrigerator depth visualization"><button data-map="change" aria-pressed="true">Depth Change</button><button data-map="depth" aria-pressed="false">Depth Maps</button></div>
     </div>
-</section>
-
-<!-- ===== Abstract ===== -->
-<section class="section" id="abstract">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">1</span>Abstract</h2>
-        <div class="abstract-content" data-animate>
-            <p>
-                Reference-based object compositing inserts or replaces an object using a background image, a reference image, and a 2D compositing mask.
-                These inputs guide appearance and placement but leave the completed scene's geometry implicit, which can distort object structure
-                or alter the surroundings.
-            </p>
-            <p>
-                Our <strong>Depth-to-RGB (D2R)</strong> framework predicts <em>composite depth</em> for a scene not yet observed in the RGB inputs.
-                It learns reference-conditioned corrections to a frozen depth estimator using encoder features of paired completed scenes as targets.
-                The unchanged decoder maps the corrected representation to the intended scene's depth, which a separately trained renderer holds
-                fixed during RGB synthesis. Under matched architecture and training, encoder-feature supervision reduces OOD Stage-1 AbsRel by
-                <strong>31.4%</strong> relative to decoded-depth supervision.
-            </p>
-            <p>
-                We also introduce <strong>AnyInsertion++</strong> with paired in-distribution and category-disjoint splits to evaluate generalization
-                beyond compositing training categories. The complete D2R system leads <strong>12 open-source and 3 closed-source baselines</strong>
-                in estimator-derived geometry and photometric quality on both paired splits. On category-disjoint data, D2R reduces AbsRel by
-                <strong>43.7%</strong> and improves PSNR by <strong>2.4&nbsp;dB</strong> over the matched RGB baseline. Across three unpaired benchmarks,
-                D2R leads both identity metrics and reduces mean CLIP reference cosine distance by <strong>55%</strong> relative to the strongest baseline.
-            </p>
-        </div>
+    <p class="intent">In the paired target, background nearer than the refrigerator shifts nearer and background farther than it shifts farther. The shifts are in aligned <strong>relative depth</strong>, not physical motion.</p>
+    <div class="relative" id="maps">
+      <figure><figcaption id="input-cap">Input Background (RGB) + Mask</figcaption><div class="frame"><img loading="lazy" src="static/relative/input-rgb.webp" alt="The location before the refrigerator is added"></div></figure>
+      <figure><figcaption>Paired Scene (RGB)</figcaption><div class="frame"><img loading="lazy" src="static/relative/paired-rgb.webp" alt="Inserted refrigerator, with a cabinet on the left and a floor tile at lower right"><i class="n">N</i><i class="f">F</i></div></figure>
+      <figure><figcaption>Diffusion Depth</figcaption><div class="frame"><img loading="lazy" src="static/relative/flux-change.webp" alt="The diffusion baseline leaves both marked points practically unchanged."><i class="n">N</i><i class="f">F</i></div><div class="values"><span>N 0.00000</span><span>F 0.00000</span></div></figure>
+      <figure><figcaption class="gain">D2R</figcaption><div class="frame"><img loading="lazy" src="static/relative/d2r-change.webp" alt="D2R predicts a nearer cabinet and a farther floor tile."><i class="n">N</i><i class="f">F</i></div><div class="values"><span>N +0.02590</span><span>F &minus;0.04021</span></div></figure>
+      <figure><figcaption id="paired-cap">Paired Target</figcaption><div class="frame"><img loading="lazy" src="static/relative/paired-change.webp" alt="The paired target shows a positive change at the cabinet and a negative change at the floor tile."><i class="n">N</i><i class="f">F</i></div><div class="values"><span>N +0.04354</span><span>F &minus;0.05014</span></div></figure>
     </div>
-</section>
-
-<!-- ===== Key Contributions ===== -->
-<section class="section section-tint">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">2</span>Contributions</h2>
-        <div class="contributions-grid">
-            <div class="contrib-card" data-animate data-delay="0">
-                <div class="contrib-number">PROBLEM</div>
-                <h3>Composite Depth</h3>
-                <p>We address the missing geometric condition in reference-based object compositing: predicting the completed scene's relative depth from a background image, a reference image, and a 2D compositing mask.</p>
-            </div>
-            <div class="contrib-card" data-animate data-delay="100">
-                <div class="contrib-number">SOLUTION</div>
-                <h3>Depth-to-RGB</h3>
-                <p>Reference-conditioned corrections to a <strong>frozen depth estimator</strong>, supervised by encoder features of paired completed scenes, followed by an RGB renderer trained to use the resulting depth as a fixed geometric condition.</p>
-            </div>
-            <div class="contrib-card" data-animate data-delay="200">
-                <div class="contrib-number">RESULTS</div>
-                <h3>AnyInsertion++</h3>
-                <p>A curated benchmark with <strong>426 paired cases</strong> and a category-disjoint split. D2R leads all <strong>15 baselines</strong> on both paired splits and on both identity metrics across three unpaired benchmarks.</p>
-            </div>
-        </div>
+    <div class="legend">
+      <div><strong>N</strong> Cabinet (Nearer) &nbsp; <strong>F</strong> Floor Tile (Farther)</div>
+      <div id="change-key"><span>Farther &minus;0.12</span><i class="swatch"></i><span>+0.12 Nearer</span> <span class="excluded">Object &amp; Boundary Excluded</span></div>
+      <div id="depth-key" hidden>Shared Scale · Cool (Farther) &amp; Warm (Nearer)</div>
     </div>
-</section>
-
-<!-- ===== Method Overview ===== -->
-<section class="section" id="method">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">3</span>Method</h2>
-
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img src="static/images/method_overview.png" alt="Overview of Depth-to-RGB: Stage 1 predicts composite depth, Stage 2 synthesizes RGB under that fixed depth">
-            </div>
-            <p class="figure-caption">
-                <strong>Two stages: predict the composite's depth, then render RGB under it.</strong>
-                Stage 1 predicts composite depth through reference-conditioned corrections to background features in a frozen depth estimator.
-                Stage 2 synthesizes RGB with this depth held fixed throughout sampling.
-            </p>
-        </div>
-
-        <!-- Method Steps -->
-        <div class="method-steps">
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Stage 1: Predicting Composite Depth</h3>
-                    <p>The encoder and decoder of the depth estimator stay frozen. Mask-conditioned <em>depth injectors</em>, attached at the encoder blocks the decoder reads, attend to background and reference features and add residual corrections. Training matches the corrected features to the encoder features of the paired completed scene, so the unchanged decoder already maps them to the intended depth. Zero-initialized projections start from the frozen estimator, and corrections span the full token grid so object and surrounding geometry are inferred jointly.</p>
-                </div>
-            </div>
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.22 4.22l4.24 4.24m7.08 7.08l4.24 4.24M1 12h6m10 0h6M4.22 19.78l4.24-4.24m7.08-7.08l4.24-4.24"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Stage 2: Synthesizing RGB with Fixed Depth</h3>
-                    <p>The masked background, the reference, and the composite depth are arranged as patches on one in-context canvas, and only LoRA parameters of the denoiser are trained. Besides the RGB loss, a depth-patch denoising loss and an RGB-depth consistency loss teach the renderer to follow the condition: the frozen estimator is applied to the one-step clean RGB estimate and compared with the paired target, weighted by 1&minus;<em>t</em> to discount noisy early estimates. The depth patch receives predicted or ground-truth depth with equal probability, exposing the renderer to prediction errors without using them as targets.</p>
-                </div>
-            </div>
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Inference: Depth Once, Then RGB</h3>
-                    <p>Stage 1 predicts the composite depth in a single feed-forward pass (56.5&nbsp;ms, about 0.25% of the FLUX sampling time), and the same depth is reused across all 28 RGB sampling steps. No completed target image, measured depth, or user-posed 3D proxy is needed at inference.</p>
-                </div>
-            </div>
-        </div>
+    <div class="routes">
+      <article>
+        <h3>Diffusion · Generating a Depth Crop</h3>
+        <p>Our diffusion depth baseline uses <span class="nb">FLUX.1-Fill</span> with Redux to denoise a depth crop over <b>28 steps</b>. Blending it into the input depth leaves the two measured background points almost unchanged.</p>
+      </article>
+      <article>
+        <h3><span class="nb">Non-Diffusion</span> · Correcting Scene Features</h3>
+        <p>Feature correction lets the frozen decoder <span class="nb">re-read</span> the whole scene in <b>one pass</b>. D2R recovers the direction of both shifts here, though it underestimates their magnitude.</p>
+      </article>
     </div>
-</section>
-
-<!-- ===== Results ===== -->
-<section class="section section-tint" id="results">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">4</span>Results</h2>
-
-        <!-- Highlight Numbers -->
-        <div class="results-highlights" data-animate>
-            <div class="highlight-card">
-                <div class="highlight-value">43.7%</div>
-                <div class="highlight-metric">Lower AbsRel</div>
-                <div class="highlight-desc">category-disjoint split, vs. matched RGB baseline</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">+2.4&nbsp;dB</div>
-                <div class="highlight-metric">PSNR</div>
-                <div class="highlight-desc">category-disjoint split, vs. matched RGB baseline</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">55%</div>
-                <div class="highlight-metric">Lower CLIP Distance</div>
-                <div class="highlight-desc">to the reference, averaged over 3 unpaired benchmarks</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">15</div>
-                <div class="highlight-metric">Baselines Outperformed</div>
-                <div class="highlight-desc">12 open-source and 3 closed-source systems</div>
-            </div>
-        </div>
-
-        <!-- Main Tables -->
-        <div class="figure-block" data-animate>
-            <h3>Leading 15 Baselines on Unseen Categories</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:460" src="static/images/table_ood.png" alt="Table 3: category-disjoint results on AnyInsertion++">
-            </div>
-            <p class="figure-caption">
-                <strong>Category-Disjoint Split of AnyInsertion++ (139 cases).</strong>
-                Object categories are absent from compositing training. D2R leads every geometric, photometric, and identity metric;
-                against the retrained Insert-Anything<sup>*</sup> it lowers AbsRel from <strong>0.119 to 0.067</strong> and raises PSNR from
-                <strong>21.6 to 24.0&nbsp;dB</strong>. Supplying ground-truth composite depth instead of the Stage-1 prediction changes AbsRel by only about 8 to 12%.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Consistent Gains In-Distribution</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:460" src="static/images/table_id.png" alt="Table 2: in-distribution results on AnyInsertion++">
-            </div>
-            <p class="figure-caption">
-                <strong>In-Distribution Split of AnyInsertion++ (287 cases).</strong>
-                Relative to the strongest baseline for each metric across both paired splits, D2R reduces AbsRel by at least <strong>22%</strong>
-                and LPIPS by at least <strong>19%</strong>, while improving PSNR by at least <strong>1.0&nbsp;dB</strong>.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Reference Identity Across Photos, Cartoons, and Art</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:458" src="static/images/table_unpaired.png" alt="Table 4: identity on unpaired compositing benchmarks">
-            </div>
-            <p class="figure-caption">
-                <strong>Unpaired Benchmarks (TF-ICON, AIComposer, ComplexCompo; 332, 272, and 300 cases).</strong>
-                Without any identity-specific loss, D2R leads both identity metrics on all three benchmarks, reducing mean reference cosine distance by
-                <strong>55.4%</strong> with CLIP and <strong>22.6%</strong> with DINO over Insert-Anything<sup>*</sup>.
-            </p>
-        </div>
-
-        <!-- Qualitative -->
-        <div class="figure-block" data-animate>
-            <h3>Shape and Placement Follow the Predicted Depth</h3>
-            <div class="figure-frame">
-                <img src="static/images/qualitative_ood.jpg" alt="Qualitative results on the AnyInsertion++ category-disjoint split">
-            </div>
-            <p class="figure-caption">
-                <strong>Qualitative results on the category-disjoint split.</strong>
-                Columns follow the teaser: reference, background with mask, two closed-source and two open-source baselines,
-                then D2R's Stage-1 composite depth and the resulting RGB. All D2R examples use predicted depth.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Geometry-Aware Composites in Illustrated Scenes</h3>
-            <div class="figure-frame">
-                <img src="static/images/qualitative_stylized.jpg" alt="Qualitative results on AIComposer with illustrated and artistic backgrounds">
-            </div>
-            <p class="figure-caption">
-                <strong>Qualitative results on AIComposer.</strong>
-                A depth sensor viewing a flat picture measures only its surface, but a learned estimator infers relative depth from RGB cues.
-                D2R repurposes this capability to predict the intended composite's geometry in illustrated landscapes and an ink drawing.
-            </p>
-        </div>
+    <p class="note">Only 7 of 128 eligible edits had opposite mean shifts above 0.02 in both regions. In this example the <span class="nb">crop-and-composite</span> design leaves the surroundings at their input depth.</p>
+    <details open>
+      <summary>How Were These Changes Measured?</summary>
+      <p>AnyInsertion++ case add@object_refrigerator_0002693 <span class="nb">(category-disjoint</span> split). Depth Anything V2 <span class="nb">ViT-L</span> estimates the target from the paired photograph. Scale and shift are fitted on alternating blocks of the outer background. Changes are evaluated on the other blocks. Each marked point averages a 9 × 9 patch. Both FLUX changes round to zero at five decimals. This measurement is an additional analysis and is not part of the manuscript.</p>
+      <div class="table-scroll"><table><caption>Mean Background Depth Change by Position Relative to the Refrigerator</caption>
+        <thead><tr><th>Region</th><th>FLUX</th><th>D2R</th><th>Paired Target</th></tr></thead>
+        <tbody><tr><th>Nearer</th><td>0.00000</td><td>+0.02542</td><td>+0.04278</td></tr><tr><th>Farther</th><td>0.00000</td><td>&minus;0.02279</td><td>&minus;0.03814</td></tr></tbody>
+      </table></div>
+      <p>The case was selected from the seven using the paired target alone. The diffusion maps shown here and in the fork and frame comparisons come from a separate run of the diffusion baseline on the same edits (<span class="nb">category-disjoint</span> <span class="nb">full-frame</span> AbsRel 0.18234). Table C5 of the revised manuscript reports the benchmark run.</p>
+    </details>
+    <details open>
+      <summary>Depth Comparisons · Fork &amp; Picture Frame</summary>
+      <p>The fork lies nearly flat. <span class="nb">FLUX.1-Fill</span> + Redux pulls its handle toward the camera and exaggerates the front edge of the picture frame. Each row shares a color scale. Object AbsRel measures error inside the object.</p>
+      <div class="depth-example" style="--crop-y:50.815851%"><h4>Fork on a Tabletop</h4><figure><figcaption>Input Background (RGB)</figcaption><img loading="lazy" src="static/images/results/fork-bg.jpg" alt="Fork on a Tabletop. Input Background (RGB)"></figure><figure><figcaption>Paired Scene (RGB)</figcaption><img loading="lazy" src="static/images/results/fork-targetrgb-detail.jpg" alt="Fork on a Tabletop. Paired Scene (RGB)"></figure><figure><figcaption>Diffusion Depth</figcaption><img loading="lazy" src="static/images/results/fork-fluxvis-detail.jpg" alt="Fork on a Tabletop. Diffusion Depth"><span>Object AbsRel <b>0.89273</b></span></figure><figure><figcaption>Stage-1 Composite Depth</figcaption><img loading="lazy" src="static/images/results/fork-pred-detail.jpg" alt="Fork on a Tabletop. Stage-1 Composite Depth"><span>Object AbsRel <b>0.03378</b></span></figure><figure><figcaption>Ground-Truth Composite Depth</figcaption><img loading="lazy" src="static/images/results/fork-gt-detail.jpg" alt="Fork on a Tabletop. Ground-Truth Composite Depth"></figure></div><div class="depth-example" style="--crop-y:38.694639%"><h4>Picture Frame on a Shelf</h4><figure><figcaption>Input Background (RGB)</figcaption><img loading="lazy" src="static/images/results/frame-bg.jpg" alt="Picture Frame on a Shelf. Input Background (RGB)"></figure><figure><figcaption>Paired Scene (RGB)</figcaption><img loading="lazy" src="static/images/results/frame-targetrgb-detail.jpg" alt="Picture Frame on a Shelf. Paired Scene (RGB)"></figure><figure><figcaption>Diffusion Depth</figcaption><img loading="lazy" src="static/images/results/frame-fluxvis-detail.jpg" alt="Picture Frame on a Shelf. Diffusion Depth"><span>Object AbsRel <b>0.49722</b></span></figure><figure><figcaption>Stage-1 Composite Depth</figcaption><img loading="lazy" src="static/images/results/frame-pred-detail.jpg" alt="Picture Frame on a Shelf. Stage-1 Composite Depth"><span>Object AbsRel <b>0.09443</b></span></figure><figure><figcaption>Ground-Truth Composite Depth</figcaption><img loading="lazy" src="static/images/results/frame-gt-detail.jpg" alt="Picture Frame on a Shelf. Ground-Truth Composite Depth"></figure></div>
+    </details>
+  </section>
+  <section class="chapter trace-section" id="sampling">
+    <div class="row-head"><h2>When Does <span class="model-name">the Pose</span> Take Shape?</h2><button class="tool replay" id="play" type="button">Replay Sampling</button></div>
+    <p class="intent">With <b><span class="nb">FLUX.1-Fill</span> + Redux</b>, joint denoising changes the dog's depth as it draws the fur. Stage 2 of D2R receives the depth of the paired photograph, a reclining pose, and keeps the <strong>same depth map</strong> through every RGB step.</p>
+    <div class="paths" id="paths">
+      <div class="track t-input"><h3>Input Setup</h3>
+        <figure><img loading="lazy" src="static/concept/reference.webp" alt="Reference dog standing on a beach"><figcaption>Reference Object (RGB)</figcaption></figure>
+        <figure><img loading="lazy" src="static/paper/dog-input.jpg" alt="The blue mask follows a reclining dog on the sand"><figcaption>Input Background (RGB) + Mask</figcaption></figure>
+      </div>
+      <div class="track t-joint"><h3>Joint Denoising</h3>
+        <figure><img loading="lazy" id="jointDepth" src="static/paper/jointDepth5.jpg" alt="Depth generated jointly with RGB"><figcaption>Depth Changes with RGB</figcaption></figure>
+        <figure><img loading="lazy" id="jointRGB" src="static/paper/jointRGB5.jpg" alt="Joint result with raised chest and extended legs"><figcaption class="loss" id="j-caption">Chest Lifted off the Sand</figcaption></figure>
+      </div>
+      <div class="track t-d2r"><h3><span class="nb">Stage-2</span> <span class="nb">Depth-to-RGB</span></h3>
+        <figure><img loading="lazy" id="fixedDepth" src="static/paper/dog-fixed.jpg" alt="The single fixed map shows the reclining dog."><figcaption><span class="nb">Ground-Truth</span> Composite Depth</figcaption></figure>
+        <figure><img loading="lazy" id="fixedRGB" src="static/paper/fixedRGB5.jpg" alt="D2R renders the dog resting on the sand."><figcaption class="gain" id="d-caption">Chest Rests on the Sand</figcaption></figure>
+      </div>
     </div>
-</section>
+    <div class="times tool"><span>Noise</span><input type="range" aria-label="Recorded denoising estimate" min="0" max="5" step="1" value="5" id="time"><span>Clean</span><output for="time" id="t-value">t = 0.00</output></div>
+    <div class="under"><span>Figure C2 of the Revised Manuscript (Figure C1 of arXiv v1) · Six <span class="nb">One-Step</span> Estimates from a <span class="model-name">28-Step Run</span></span><a href="#geometry">Compare All Five Geometry Strategies</a></div>
+    <div class="finding"><p>On 139 <span class="nb">unseen-category</span> edits, foreground AbsRel measured on the final RGB falls <b>37%</b>, from <b>0.081</b> with joint denoising to <b>0.051</b> with fixed depth. Background error falls from <b>0.075</b> to <b>0.068</b>. Both rows are complete implementations and differ in more than conditioning time. The trajectory above uses <span class="nb">ground-truth</span> composite depth, while Table C7 evaluates D2R with <span class="nb">Stage-1</span> predicted depth.</p><small>Table C7 of the Revised Manuscript</small></div>
+  </section>
+</div>
 
-<!-- ===== Analysis ===== -->
-<section class="section" id="analysis">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">5</span>Analysis</h2>
-
-        <div class="figure-block" data-animate>
-            <h3>Encoder Features Are the Right Target</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:340" src="static/images/table_supervision.png" alt="Table 5: effect of the supervision target with a matched depth predictor">
-            </div>
-            <p class="figure-caption">
-                <strong>Same injector, frozen encoder and decoder; only the supervision target changes.</strong>
-                Matching the completed scene's encoder features lowers Stage-1 AbsRel by <strong>30.9%</strong> in-distribution and
-                <strong>31.4%</strong> out-of-distribution relative to supervising the decoded depth, without backpropagating through the decoder.
-            </p>
-        </div>
-
-        <div class="figure-block" id="relative-background-depth" style="scroll-margin-top: 72px" data-animate>
-            <h3>An Insertion Changes Relative Depth Beyond the Mask</h3>
-            <div class="figure-frame">
-                <div class="panel-grid">
-                    <h4 style="--span:2">Photographs</h4>
-                    <figure>
-                        <figcaption>Input Background (RGB) +&nbsp;Mask</figcaption>
-                        <img src="static/images/relative_input_rgb.webp" width="234" height="414" loading="lazy" alt="Appliance display before insertion, with the outline of the region where the refrigerator will stand">
-                    </figure>
-                    <figure>
-                        <figcaption>Paired Scene (RGB)</figcaption>
-                        <img src="static/images/relative_paired_rgb.webp" width="234" height="414" loading="lazy" alt="The same display with the refrigerator in place, beside a wooden cabinet">
-                    </figure>
-                    <h4 style="--span:3">Change from Background Depth</h4>
-                    <figure>
-                        <figcaption>Diffusion Depth</figcaption>
-                        <img src="static/images/relative_change_diffusion.webp" width="234" height="414" loading="lazy" alt="Diffusion depth baseline: no change anywhere outside the refrigerator">
-                    </figure>
-                    <figure>
-                        <figcaption>D2R (Ours)</figcaption>
-                        <img src="static/images/relative_change_d2r.webp" width="234" height="414" loading="lazy" alt="D2R: the cabinet side at the left turns nearer and the floor at the lower right turns farther">
-                    </figure>
-                    <figure>
-                        <figcaption>Ground Truth</figcaption>
-                        <img src="static/images/relative_change_gt.webp" width="234" height="414" loading="lazy" alt="Ground truth: the same pattern, nearer at the left and farther at the lower right and top">
-                    </figure>
-                </div>
-                <p class="panel-key">
-                    <span><i style="--c:#b64623"></i>Nearer</span>
-                    <span><i style="--c:#f4f4ec"></i>No Change</span>
-                    <span><i style="--c:#236295"></i>Farther</span>
-                    <span><i style="--c:#b1b1b1"></i>Object and Boundary Excluded</span>
-                    <span>Shared Scale: &minus;0.12 to +0.12</span>
-                </p>
-            </div>
-            <p class="figure-caption">
-                <strong>Refrigerator insertion, category-disjoint split.</strong>
-                In the ground truth (estimated depth of the paired photograph), background nearer than the refrigerator shifts nearer
-                (<strong>+0.043</strong> on average) and background farther than it shifts farther (<strong>&minus;0.038</strong>).
-                D2R corrects encoder features and the frozen decoder re-reads the whole scene, recovering both signs
-                (<strong>+0.025</strong>, <strong>&minus;0.023</strong>) in one pass. Our FLUX.1-Fill diffusion depth baseline denoises a depth crop
-                in 28 steps and composites it back, leaving the surroundings at their input depth.
-                Shifts are in aligned relative depth, not physical motion; this is the median of the 7 of 128 edits with opposite shifts above 0.02.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Predict Geometry First, Then Hold It Fixed</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:428" src="static/images/table_strategies.png" alt="Table 6: geometric and photometric performance across geometry strategies">
-            </div>
-            <p class="figure-caption">
-                <strong>Five ways to supply geometry.</strong>
-                Heuristic depth fusion, latent optimization toward predicted depth, and joint denoising from background depth each trail
-                sequential synthesis under a fixed predicted depth, which improves both metrics on both splits.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>One Injector Design, Six Depth Backbones</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:406" src="static/images/table_backbones.png" alt="Table C4: Stage-1 transfer across depth backbones">
-            </div>
-            <p class="figure-caption">
-                <strong>Depth-backbone agnostic.</strong>
-                Each pair compares a frozen estimator with the same estimator plus a trained injector, scored before RGB synthesis against targets from that estimator.
-                Injection lowers AbsRel and raises &delta;<sub>1</sub> in all 12 configurations, by <strong>29% to 60%</strong> in-distribution and
-                <strong>18% to 50%</strong> out-of-distribution. Targets differ across estimators, so compare within each pair.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>One Depth Interface, Four Generators</h3>
-            <div class="figure-frame">
-                <img class="tbl" style="--pt:440" src="static/images/table_generators.png" alt="Table 9: depth-conditioned RGB synthesis across generators">
-            </div>
-            <p class="figure-caption">
-                <strong>The same Stage-1 depth, four RGB generators.</strong>
-                Adapting SD2, SDXL, Qwen, and FLUX.1-Fill to use the depth condition reduces category-disjoint AbsRel by
-                <strong>18% to 32%</strong> and raises PSNR by <strong>1.08 to 2.13&nbsp;dB</strong> over their pretrained versions.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Depth Conditioning Also Helps Image Editors</h3>
-            <div class="figure-frame">
-                <img src="static/images/qualitative_editing.jpg" width="1876" height="951" loading="lazy" alt="Cup example on Qwen-Image-2.1-Turbo and FLUX.3-Klein: after RGB-only fine-tuning the hand disappears, and the D2R outputs keep the cup on the palm">
-            </div>
-            <p class="figure-caption">
-                <strong>The same editing inputs on Qwen-Image-2.1-Turbo and FLUX.3-Klein.</strong>
-                RGB-only fine-tuning drops the hand that holds the cup; with the Stage-1 composite depth, both editors rest the cup on the palm.
-                Within each editor, D2R lowers the category-disjoint AbsRel of RGB-only fine-tuning from <strong>0.129 to 0.076</strong> and from
-                <strong>0.154 to 0.071</strong> and raises PSNR by <strong>2.4</strong> and <strong>3.8&nbsp;dB</strong>.
-                The added cost is the Stage-1 predictor, trained once and reused by every backbone (56.5&nbsp;ms at inference).
-                The scores (Table C6 of the revised manuscript) do not identify the evaluation depth maps or establish equal training budgets.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Application: One Reference, Two Lighting Conditions</h3>
-            <div class="figure-frame">
-                <img src="static/images/qualitative_lighting.jpg" width="1876" height="1713" loading="lazy" alt="The same dog reference placed on a dark table and on a bright floor of one room, with D2R and the RGB-only baseline">
-            </div>
-            <p class="figure-caption">
-                <strong>The same reference and box on a dark table and a bright floor (ComplexCompo).</strong>
-                The RGB-only baseline redraws the surroundings, lets the dog grow beyond the box, and keeps a bright exposure on the dark table.
-                D2R keeps the dog inside the box, preserves the other objects, and takes on the exposure and color tone of each location
-                without a harmonization objective. This is one scene with two placements, and depth guidance does not replace harmonization
-                (Figure D7 of the revised manuscript).
-            </p>
-        </div>
+<section class="wash" id="results">
+  <div class="wrap chapter">
+    <div class="row-head">
+      <h2>Results on AnyInsertion++</h2>
+      <nav class="result-links" aria-label="Jump to a comparison">
+        <a href="#stage1"><span class="nb">Stage-1</span></a><a href="#stage2"><span class="nb">Stage-2</span></a><a href="#transfer">Backbones</a><a href="#cost">Cost</a><a href="#benchmarks">15 Baselines</a>
+      </nav>
     </div>
+    <p class="intent">We test <b>287 <span class="nb">in-distribution</span> (ID) edits</b> and <b>139 edits from <span class="nb">held-out</span> categories (OOD)</b>. Lower absolute relative depth error (AbsRel) means closer agreement with the paired scene. Figure and table numbers follow the revised manuscript, which is not on arXiv yet.</p>
+    <section class="experiments" id="stage1">
+      <header class="study">
+        <h3><span class="nb">Stage-1</span> Composite Depth</h3>
+        <p>How accurately can we predict the completed scene's depth <b>before rendering RGB</b>?</p>
+      </header>
+      <article id="predictors">
+        <div class="question">
+          <h4>Diffusion vs. <span class="nb">Non-Diffusion</span></h4>
+          <p class="takeaway"><strong>56.8%</strong> lower OOD AbsRel</p>
+          <p>D2R reduces error from <b>0.1740</b> with <span class="nb">fine-tuned</span> <span class="nb">FLUX.1-Fill</span> to <b>0.0751</b>. It predicts the whole map in <b>one pass</b>. The diffusion baseline takes 28 steps to denoise a depth crop.</p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Diffusion and non-diffusion depth prediction">
+            <table class="depth-scores">
+              <caption><span class="nb">Full-Frame</span> Depth Error · Table C5</caption>
+              <thead><tr><th>Predictor</th><th>Inference</th><th>ID AbsRel&nbsp;↓</th><th>OOD AbsRel&nbsp;↓</th></tr></thead>
+              <tbody>
+                <tr class="family"><th colspan="4" scope="rowgroup">Diffusion <span>FLUX.1-Fill + Redux</span></th></tr>
+                <tr><th scope="row">Pretrained</th><td>28 Steps</td><td>0.1262</td><td style="--share:89.6%">0.1792</td></tr>
+                <tr class="control"><th scope="row"><span class="nb">Fine-Tuned</span></th><td>28 Steps</td><td>0.1067</td><td style="--share:87%">0.1740</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="family"><th colspan="4" scope="rowgroup">Non-Diffusion <span>Depth Anything V2 ViT-L</span></th></tr>
+                <tr><th scope="row">Frozen Estimator</th><td>1 Pass</td><td>0.1168</td><td style="--share:75.3%">0.1506</td></tr>
+                <tr class="emph"><th scope="row">+ D2R</th><td>1 Pass</td><td>0.0462</td><td style="--share:37.55%">0.0751</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Both trained predictors use the same pairs for 50K updates. Their architectures, inputs and training objectives differ.</p>
+        </div>
+      </article>
+      <article id="supervision">
+        <div class="question">
+          <h4>Decoded Depth vs. Encoder Features</h4>
+          <p class="takeaway"><strong>26.6%</strong> lower OOD AbsRel</p>
+          <p>We train the same injector to match either the decoder's final depth map or the paired scene's <b>encoder features</b>. The feature target gives the lower error.</p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Supervision targets for the same injector">
+            <table class="depth-scores">
+              <caption>Frozen Depth Anything V2 <span class="nb">ViT-L</span> · Table 5 (Revised Manuscript)</caption>
+              <thead><tr><th>Training Target</th><th>Decoder<br>Backprop</th><th>ID AbsRel&nbsp;↓</th><th>OOD AbsRel&nbsp;↓</th></tr></thead>
+              <tbody>
+                <tr class="control"><th scope="row">Decoded Depth</th><td>Yes</td><td>0.06369</td><td style="--share:51.14%">0.10228</td></tr>
+                <tr class="emph"><th scope="row">Encoder Features</th><td>No</td><td>0.04620</td><td style="--share:37.535%">0.07507</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Only the training target changes. Both runs use the same injector, data, seed and 50K updates. Feature supervision skips the backward pass through the frozen decoder.</p>
+        </div>
+      </article>
+    </section>
+    <section class="experiments" id="stage2">
+      <header class="study">
+        <h3><span class="nb">Stage-2</span> <span class="nb">Depth-to-RGB</span></h3>
+        <p><b><span class="nb">FLUX.1-Fill</span> + Redux</b> · 28 RGB sampling steps. We measure AbsRel on depth <span class="nb">re-estimated</span> from the final RGB. Higher PSNR means a closer match to the paired photograph.</p>
+      </header>
+      <article id="controls">
+        <div class="question">
+          <h4>Two <span class="nb">FLUX.1-Fill</span> Baselines</h4>
+          <p class="takeaway"><strong>43.7%</strong> lower OOD AbsRel</p>
+          <p>Against <b><span class="nb">RGB-only</span> <span class="nb">fine-tuning</span></b>, D2R cuts AbsRel from 0.119 to 0.067 and gains <b>2.4&nbsp;dB</b> in PSNR.</p>
+          <p>With <b>the same <span class="nb">Stage-1</span> map</b> on both sides, adaptation adds <b>2.05&nbsp;dB</b> over pretrained <span class="nb">FLUX.1-Fill.</span></p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Two different baselines for FLUX.1-Fill">
+            <table class="controls-table">
+              <caption><span class="nb">FLUX.1-Fill</span> · 139 <span class="nb">Category-Disjoint</span> Edits</caption>
+              <thead><tr><th>Model</th><th>Depth Input</th><th>AbsRel&nbsp;↓</th><th>PSNR (dB)&nbsp;↑</th></tr></thead>
+              <tbody>
+                <tr class="family"><th scope="rowgroup" colspan="4">RGB-Only Baseline <span>Table 6</span></th></tr>
+                <tr><th scope="row"><span class="nb">Insert-Anything*</span></th><td>Empty Patch</td><td>0.119</td><td>21.6</td></tr>
+                <tr class="emph"><th scope="row">+ D2R</th><td><span class="nb">Stage-1</span> Map</td><td>0.067</td><td>24.0</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="family"><th scope="rowgroup" colspan="4">Pretrained Baseline <span>Table 9</span></th></tr>
+                <tr><th scope="row">Pretrained</th><td><span class="nb">Stage-1</span> Map</td><td>0.088</td><td>21.97</td></tr>
+                <tr class="emph"><th scope="row">+ D2R</th><td><span class="nb">Stage-1</span> Map</td><td>0.067</td><td>24.02</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">* We retrained <span class="nb">Insert-Anything</span> on AnyInsertion++ with an empty depth patch. Tables 6 and 9 report the same D2R PSNR at different precision.</p>
+        </div>
+      </article>
+      <article id="geometry">
+        <div class="question">
+          <h4>Joint Denoising vs. Fixed Depth</h4>
+          <p>Joint denoising starts with background depth and updates geometry as RGB emerges. <b>Fixing the <span class="nb">Stage-1</span> map</b> before sampling improves OOD PSNR by <b>1.8&nbsp;dB</b> over joint denoising. Both rows are complete implementations and differ in more than conditioning time.</p>
+          <p class="note"><a href="#sampling">Compare the Sampling Steps</a></p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="group" aria-label="Geometry strategies">
+          <table><caption><span class="nb">FLUX.1-Fill</span> · 28 RGB Steps · PSNR in dB · Table 6</caption>
+            <thead><tr><th rowspan="2">Geometry Strategy</th><th colspan="2">ID</th><th colspan="2">OOD</th></tr><tr><th>AbsRel&nbsp;↓</th><th>PSNR&nbsp;↑</th><th>AbsRel&nbsp;↓</th><th>PSNR&nbsp;↑</th></tr></thead>
+            <tbody><tr><th>RGB Only <span class="nb">(Insert-Anything*)</span></th><td>0.062</td><td>21.2</td><td>0.119</td><td>21.6</td></tr>
+              <tr><th>Heuristic Depth Fusion</th><td>0.076</td><td>18.9</td><td>0.098</td><td>20.3</td></tr>
+              <tr><th>Latent Optimization</th><td>0.139</td><td>17.3</td><td>0.224</td><td>16.9</td></tr>
+              <tr><th>Joint Denoising</th><td>0.065</td><td>20.9</td><td>0.080</td><td>22.2</td></tr>
+              <tr class="emph"><th>Fixed Depth (+ D2R)</th><td>0.048</td><td>22.2</td><td>0.067</td><td>24.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <article id="training">
+        <div class="question">
+          <h4>Depth Input &amp; Training Signals</h4>
+          <p>The depth input alone raises PSNR by <b>0.3&nbsp;dB</b>. Training <span class="nb">FLUX.1-Fill</span> to denoise the depth patch and keep RGB consistent with depth brings the total gain to <b>2.4&nbsp;dB</b>.</p>
+          <p class="note">All six runs use the RGB loss and the same training data. Only the first run omits the depth input.</p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="FLUX.1-Fill training signals">
+            <table>
+              <caption><span class="nb">FLUX.1-Fill</span> · 139 <span class="nb">Category-Disjoint</span> Edits · Table 7</caption>
+              <thead><tr><th>Training Setup</th><th>AbsRel&nbsp;↓</th><th>PSNR (dB)&nbsp;↑</th><th>LPIPS&nbsp;↓</th></tr></thead>
+              <tbody>
+                <tr><th>RGB Only</th><td>0.119</td><td>21.6</td><td>0.176</td></tr>
+                <tr><th>Depth Input Only</th><td>0.108</td><td>21.9</td><td>0.168</td></tr>
+                <tr><th>Depth Input + Denoising</th><td>0.081</td><td>23.1</td><td>0.127</td></tr>
+                <tr><th>Depth Input + Weighted Consistency</th><td>0.084</td><td>22.1</td><td>0.158</td></tr>
+                <tr><th>Both Losses · Uniform Consistency</th><td>0.075</td><td>22.8</td><td>0.135</td></tr>
+                <tr class="emph"><th>Both Losses · Weighted Consistency (+ D2R)</th><td>0.067</td><td>24.0</td><td>0.117</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">The two auxiliary losses are depth denoising and <span class="nb">RGB-depth</span> consistency. The weighted version scales consistency by (1&nbsp;&minus;&nbsp;t) at timestep t.</p>
+        </div>
+      </article>
+      <article id="contact">
+        <div class="question">
+          <h4>Contact &amp; Occlusion</h4>
+          <p>Compared with <span class="nb">Insert-Anything*,</span> D2R lowers depth error on <b>103 of 139</b> <span class="nb">held-out</span> edits. There are 4 ties and 32 baseline wins.</p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Full-frame comparison by scene tag">
+            <table>
+              <caption><span class="nb">FLUX.1-Fill</span> · <span class="nb">Full-Frame</span> AbsRel ↓ by Scene Tag · Table C10 (Revised Manuscript)</caption>
+              <thead><tr><th>Scene Tag</th><th>RGB Only</th><th>+&nbsp;D2R</th><th>Reduction</th></tr></thead>
+              <tbody>
+                <tr><th><span class="nb">Multi-Object</span> (52)</th><td>0.149</td><td class="good">0.080</td><td class="good">46%</td></tr>
+                <tr><th>Contact (27)</th><td>0.224</td><td class="good">0.073</td><td class="good">67%</td></tr>
+                <tr><th>Occlusion (25)</th><td>0.168</td><td class="good">0.065</td><td class="good">61%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">The tags describe the scene. Each score measures error across the entire image.</p>
+        </div>
+      </article>
+    </section>
+    <section class="experiments" id="transfer">
+      <header class="study">
+        <h3><span class="nb">Backbone-Agnostic</span> Design</h3>
+        <p><span class="nb">Stage-1</span> and <span class="nb">Stage-2</span> communicate through a <b>composite depth map</b>. We can change the estimator or renderer independently and train an adapter for each backbone.</p>
+      </header>
+      <article id="backbones">
+        <div class="question">
+          <h4><span class="nb">Stage-1</span> · Depth Estimators</h4>
+          <p class="takeaway"><strong>12/12</strong> configurations improve</p>
+          <p>Adding an injector lowers depth error on <b>both splits</b> across six estimator families. Relative reductions range from <b>18% to 50%</b> on <span class="nb">held-out</span> categories.</p>
+          <p>Compare each frozen estimator with its own <b>+ D2R</b> result. Each estimator also supplies its own target depth for the paired photograph.</p>
+          <p class="note">Each injector trains for 50K updates. Batch size is 2 for Depth Pro, 1 for <span class="nb">Metric-Anything</span> and 24 for the others.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="group" aria-label="Frozen vs. adapted Stage-1 depth estimators"><table id="results-t-c4">
+<caption>Frozen vs. Adapted · <span class="nb">Stage-1</span> AbsRel ↓ · Table C4</caption>
+<thead>
+<tr><th rowspan="2" scope="col">Depth Estimator</th><th rowspan="2" scope="col">Encoder</th><th colspan="2" scope="colgroup">ID</th><th colspan="2" scope="colgroup">OOD</th></tr>
+<tr><th scope="col">Frozen</th><th scope="col">+ D2R</th><th scope="col">Frozen</th><th scope="col">+ D2R</th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="3" scope="rowgroup">Depth Anything V1</th><th scope="row"><span class="nb">ViT-S</span></th><td>0.126</td><td class="results-adapted">0.056</td><td>0.183</td><td class="results-adapted">0.100</td></tr>
+<tr><th scope="row"><span class="nb">ViT-B</span></th><td>0.119</td><td class="results-adapted">0.049</td><td>0.174</td><td class="results-adapted">0.088</td></tr>
+<tr><th scope="row"><span class="nb">ViT-L</span></th><td>0.108</td><td class="results-adapted">0.046</td><td>0.154</td><td class="results-adapted">0.083</td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="3" scope="rowgroup">Depth Anything V2</th><th scope="row"><span class="nb">ViT-S</span></th><td>0.124</td><td class="results-adapted">0.055</td><td>0.166</td><td class="results-adapted">0.097</td></tr>
+<tr><th scope="row"><span class="nb">ViT-B</span></th><td>0.120</td><td class="results-adapted">0.055</td><td>0.156</td><td class="results-adapted">0.080</td></tr>
+<tr><th scope="row"><span class="nb">ViT-L</span></th><td>0.117</td><td class="results-adapted">0.046</td><td>0.151</td><td class="results-adapted">0.075</td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="3" scope="rowgroup">Depth Anything V3</th><th scope="row"><span class="nb">ViT-S</span></th><td>0.146</td><td class="results-adapted">0.104</td><td>0.179</td><td class="results-adapted">0.142</td></tr>
+<tr><th scope="row"><span class="nb">ViT-B</span></th><td>0.140</td><td class="results-adapted">0.093</td><td>0.160</td><td class="results-adapted">0.132</td></tr>
+<tr><th scope="row"><span class="nb">ViT-L</span></th><td>0.114</td><td class="results-adapted">0.073</td><td>0.153</td><td class="results-adapted">0.122</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup">Depth Pro</th><th scope="row"><span class="nb">ViT-L</span></th><td>0.080</td><td class="results-adapted">0.053</td><td>0.161</td><td class="results-adapted">0.123</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup"><span class="nb">Metric-Anything</span></th><th scope="row"><span class="nb">ViT-H/16+</span></th><td>0.152</td><td class="results-adapted">0.084</td><td>0.173</td><td class="results-adapted">0.094</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup">InfiniDepth</th><th scope="row"><span class="nb">ViT-L/16</span></th><td>0.177</td><td class="results-adapted">0.113</td><td>0.257</td><td class="results-adapted">0.159</td></tr>
+</tbody>
+</table></div>
+      </article>
+      <article id="generators">
+        <div class="question"><h4><span class="nb">Stage-2</span> · RGB Generators</h4>
+          <p class="takeaway"><strong>4/4</strong> generators improve</p>
+          <p>Each pretrained generator and its adapted version receive the <b>same <span class="nb">Stage-1</span> map</b>. Adapting each pretrained generator lowers OOD AbsRel by <b>18% to 32%</b> and raises PSNR by <b>1.08 to 2.13&nbsp;dB</b>.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="group" aria-label="RGB generators">
+          <table><caption>RGB Rendering · 139 <span class="nb">Category-Disjoint</span> Edits · Table 9</caption>
+            <thead><tr><th rowspan="2">RGB Generator</th><th colspan="2">AbsRel&nbsp;↓</th><th colspan="2">PSNR (dB)&nbsp;↑</th></tr><tr><th>Pretrained</th><th>+&nbsp;D2R</th><th>Pretrained</th><th>+&nbsp;D2R</th></tr></thead>
+            <tbody><tr><th><span class="nb">SD2-Inpainting</span></th><td>0.158</td><td class="good">0.110</td><td>18.10</td><td class="good">19.57</td></tr>
+              <tr><th><span class="nb">SDXL-Inpainting</span></th><td>0.155</td><td class="good">0.105</td><td>18.00</td><td class="good">20.13</td></tr>
+              <tr><th><span class="nb">Qwen-Inpainting</span></th><td>0.100</td><td class="good">0.082</td><td>20.47</td><td class="good">21.55</td></tr>
+              <tr><th><span class="nb">FLUX.1-Fill</span></th><td>0.088</td><td class="good">0.067</td><td>21.97</td><td class="good">24.02</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <article id="editors">
+        <div class="question"><h4><span class="nb">Stage-2</span> · Image Editors</h4>
+          <figure class="edit-row">
+            <figcaption><span class="nb">FLUX.3-Klein</span></figcaption>
+            <div class="loss"><img loading="lazy" width="384" height="512" src="static/paper/cup-flux-pretrained.png" alt="A green cup sits on a flat surface with no hand underneath.">Pretrained</div>
+            <div class="loss"><img loading="lazy" width="420" height="560" src="static/images/results/cup-flux-rgb.webp" alt="A green cup on wood. The hand is missing.">RGB Only</div>
+            <div class="good"><img loading="lazy" width="420" height="560" src="static/images/results/cup-flux-d2r.webp" alt="The cup sits on the palm with the fingers visible behind it.">+ D2R</div>
+          </figure>
+          <figure class="edit-row">
+            <figcaption><span class="nb">Qwen-Image-2.1-Turbo</span></figcaption>
+            <div class="loss"><img loading="lazy" width="384" height="512" src="static/paper/cup-qwen-pretrained.png" alt="The hand remains, but the cup extends past the placement boundary.">Pretrained</div>
+            <div class="loss"><img loading="lazy" width="420" height="560" src="static/images/results/cup-qwen-rgb.webp" alt="A green cup on wood. The hand is missing.">RGB Only</div>
+            <div class="good"><img loading="lazy" width="420" height="560" src="static/images/results/cup-qwen-d2r.webp" alt="The cup sits on the palm with the fingers visible behind it.">+ D2R</div>
+          </figure>
+        </div>
+        <div>
+          <p class="edit-intro">In this example, <span class="nb">RGB-only</span> <span class="nb">fine-tuning</span> removes the hand. With <b>the target depth map</b>, both editors keep it under the cup. In Table C6, PSNR rises by <b>3.8&nbsp;dB</b> on <span class="nb">FLUX.3-Klein</span> and <b>2.4&nbsp;dB</b> on <span class="model-name">Qwen-Image-2.1-Turbo</span>.</p>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Editing comparison">
+          <table><caption>139 <span class="nb">Category-Disjoint</span> Edits · Table C6 (Revised Manuscript)</caption>
+            <thead><tr><th>Image Editor</th><th>Training</th><th>AbsRel&nbsp;↓</th><th>PSNR (dB)&nbsp;↑</th><th>LPIPS&nbsp;↓</th></tr></thead>
+            <tbody><tr><th rowspan="3">FLUX.3-Klein</th><td>Pretrained</td><td>0.271</td><td>16.3</td><td>0.351</td></tr>
+              <tr><td>RGB Only</td><td>0.154</td><td>19.3</td><td>0.251</td></tr>
+              <tr class="emph"><td>+ D2R</td><td>0.071</td><td>23.1</td><td>0.138</td></tr></tbody>
+            <tbody><tr><th rowspan="3">Qwen-Image-2.1-Turbo</th><td>Pretrained</td><td>0.167</td><td>18.7</td><td>0.270</td></tr>
+              <tr><td>RGB Only</td><td>0.129</td><td>20.4</td><td>0.198</td></tr>
+              <tr class="emph"><td>+ D2R</td><td>0.076</td><td>22.8</td><td>0.152</td></tr></tbody>
+          </table></div>
+          <p class="note"><a href="#demo">Figure D8</a> marks boundary or scene errors in <b class="loss">red</b> and preserved placement in <b class="good">green</b>. The Table C6 scores do not identify the evaluation depth maps or establish equal training budgets. Compare within each editor.</p>
+        </div>
+      </article>
+    </section>
+    <section class="experiments" id="practical">
+      <header class="study"><h3>Runtime <span class="nb">&amp; Mask</span> Sensitivity</h3></header>
+      <article id="cost">
+        <div class="question"><h4>Computational Cost</h4>
+          <p class="takeaway"><strong>56.5&nbsp;ms</strong> per <span class="nb">Stage-1</span> map</p>
+          <p>One depth prediction takes <b>0.25%</b> of the time <span class="nb">FLUX.1-Fill</span> spends rendering RGB. <span class="nb">Stage-1</span> peaks at <b>5.21&nbsp;GB</b>.</p>
+          <p class="note">The frozen estimator alone takes 25.8&nbsp;ms. RGB timings below measure <span class="nb">Stage-2.</span> The diffusion depth baseline has no separate timing here.</p>
+        </div>
+        <div>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Runtime &amp; Memory">
+          <table><caption>RTX PRO 6000 · 28 RGB Steps · Table B4</caption>
+            <thead><tr><th>Renderer</th><th>Canvas</th><th><span class="nb">Stage-2</span><br>Time</th><th>Both<br>Stages</th><th><span class="nb">Stage-2</span><br>VRAM</th></tr></thead>
+            <tbody><tr><th><span class="nb">SD2-Inpainting</span></th><td>512 × 768</td><td>0.81 s</td><td>0.87 s</td><td>4.39&nbsp;GB</td></tr>
+            <tr><th><span class="nb">SDXL-Inpainting</span></th><td>1024 × 1536</td><td>2.32 s</td><td>2.38 s</td><td>13.16&nbsp;GB</td></tr>
+            <tr><th><span class="nb">Qwen-Inpainting</span></th><td>768 × 1152</td><td>14.24 s</td><td>14.30 s</td><td>65.93&nbsp;GB</td></tr>
+            <tr class="emph"><th><span class="nb">FLUX.1-Fill</span></th><td>1024 × 1536</td><td>22.34 s</td><td>22.40 s</td><td>38.50&nbsp;GB</td></tr></tbody>
+          </table></div>
+          <p class="note">Batch size 1, one <span class="nb">held-out</span> example, median of five runs after one <span class="nb">warm-up.</span> Timings exclude disk I/O. Each component ran separately. <span class="nb">Stage-1</span> uses 518 × 518 inputs.</p>
+        </div>
+      </article>
+      <article id="limits">
+        <div class="question">
+          <h4>What If the Mask Is Coarse?</h4>
+          <p>With a bounding box, the model must infer the object's outline as well as its depth. D2R's error rises from <b>0.067 to 0.115</b>.</p>
+        </div>
+        <div><div class="table-scroll" tabindex="0" role="group" aria-label="Mask sensitivity">
+          <table><caption><span class="nb">FLUX.1-Fill</span> · OOD AbsRel ↓ · Figure C4 (Revised Manuscript)</caption><thead><tr><th>Placement Input</th><th>RGB Only</th><th>+&nbsp;D2R</th></tr></thead><tbody><tr><th>Silhouette Mask</th><td>0.133</td><td class="good">0.067</td></tr><tr><th>Bounding Box</th><td>0.237</td><td class="good">0.115</td></tr></tbody></table>
+        </div>
+        <p class="note">The <span class="nb">RGB-only</span> values come from the <span class="nb">mask-sensitivity</span> run of Figure C4. With the silhouette, that run scores 0.133, against 0.119 in Table 3.</p></div>
+      </article>
+    </section>
+    <p class="note sources">Figure and table numbers, and the Table 5 values, follow the revised manuscript, which is not on arXiv yet. The linked arXiv v1 numbers its appendix differently and has no Table C10 or Figures C2, C4, D7 and D8. All depth targets come from an estimator applied to the paired scene.</p>
+  </div>
 </section>
-
-<!-- ===== BibTeX ===== -->
-<section class="section section-tint" id="bibtex">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">6</span>Citation</h2>
-        <div class="bibtex-block" data-animate>
-            <div class="bibtex-header">
-                <span>BibTeX</span>
-                <button class="copy-btn" onclick="copyBibtex()">
-                    <i class="fa-regular fa-copy"></i>
-                    <span>Copy</span>
-                </button>
-            </div>
-            <pre class="bibtex-code" id="bibtexCode">@article{jo2026d2r,
+<div class="wrap">
+  <section class="chapter" id="gallery">
+    <h2>Composites in Photos &amp; Illustrations</h2>
+    <p class="intent">Blue marks the placement mask. The green outline locates the same region in the rendered composite.</p>
+    <div class="gallery"><div class="gallery-row"><div class="story"><h3>Printed <span class="nb">T-Shirt</span></h3><p>The print bends with the torso.</p><small>AnyInsertion++</small></div><figure><img loading="lazy" src="static/images/gallery/shirt-reference.jpg" alt="Printed T-Shirt. Reference Object (RGB)"><figcaption>Reference Object (RGB)</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/shirt-background-mask.jpg" alt="Printed T-Shirt. Input Background (RGB) + Mask"><figcaption>Input Background (RGB) + Mask</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/shirt-depth.jpg" alt="Printed T-Shirt. Ground-Truth Composite Depth"><figcaption><span class="nb">Ground-Truth</span> Composite Depth</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/shirt-result.jpg" alt="Printed T-Shirt. Output Composite Result (RGB)"><figcaption>Output Composite Result (RGB)</figcaption></figure></div><div class="gallery-row"><div class="story"><h3>Car on a Path</h3><p>The tires meet the painted path.</p><small>AIComposer</small></div><figure><img loading="lazy" src="static/images/gallery/car-reference.jpg" alt="Car on a Path. Reference Object (RGB)"><figcaption>Reference Object (RGB)</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/car-background-mask.jpg" alt="Car on a Path. Input Background (RGB) + Mask"><figcaption>Input Background (RGB) + Mask</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/car-depth.png" alt="Car on a Path. Stage-1 Composite Depth"><figcaption><span class="nb">Stage-1</span> Composite Depth</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/car-result.jpg" alt="Car on a Path. Output Composite Result (RGB)"><figcaption>Output Composite Result (RGB)</figcaption></figure></div><div class="gallery-row"><div class="story"><h3>Cat in Ink</h3><p>The cat stands on the open ground beneath the trees.</p><small>AIComposer</small></div><figure><img loading="lazy" src="static/images/gallery/cat-reference.jpg" alt="Cat in Ink. Reference Object (RGB)"><figcaption>Reference Object (RGB)</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/cat-background-mask.jpg" alt="Cat in Ink. Input Background (RGB) + Mask"><figcaption>Input Background (RGB) + Mask</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/cat-depth.png" alt="Cat in Ink. Stage-1 Composite Depth"><figcaption><span class="nb">Stage-1</span> Composite Depth</figcaption></figure><figure><img loading="lazy" src="static/images/gallery/cat-result.jpg" alt="Cat in Ink. Output Composite Result (RGB)"><figcaption>Output Composite Result (RGB)</figcaption></figure></div></div>
+  </section>
+  <section class="chapter" id="application">
+    <h2><span class="phrase">One Reference,</span> <span class="phrase">Two Lighting Conditions</span></h2>
+    <p class="intent">The same dog appears darker on the table and brighter on the floor. The <span class="nb">RGB-only</span> baseline extends beyond the box and keeps the fur bright on the dark table.</p>
+    <div class="light">
+      <figure class="light-ref"><img loading="lazy" src="static/application/dog-reference.jpg" alt="The same dog used at both locations"><figcaption>Reference Object (RGB)</figcaption></figure>
+      <div><div class="lit-row"><h4>Dark Table</h4><figure><img loading="lazy" src="static/application/table-placement.jpg" width="1024" height="768" alt="Dark Table. Input Background (RGB) + Box"><figcaption>Input Background (RGB) + Box</figcaption></figure><figure><img loading="lazy" src="static/application/table-rgb-only-detail.jpg" width="340" height="338" alt="Dark Table. RGB Only"><figcaption>RGB Only</figcaption></figure><figure><img loading="lazy" src="static/application/table-d2r-detail.jpg" width="340" height="338" alt="Dark Table. + D2R"><figcaption>+ D2R</figcaption></figure></div><div class="lit-row"><h4>Bright Floor</h4><figure><img loading="lazy" src="static/application/floor-placement.jpg" width="1024" height="768" alt="Bright Floor. Input Background (RGB) + Box"><figcaption>Input Background (RGB) + Box</figcaption></figure><figure><img loading="lazy" src="static/application/floor-rgb-only-detail.jpg" width="340" height="340" alt="Bright Floor. RGB Only"><figcaption>RGB Only</figcaption></figure><figure><img loading="lazy" src="static/application/floor-d2r-detail.jpg" width="340" height="340" alt="Bright Floor. + D2R"><figcaption>+ D2R</figcaption></figure></div></div>
+    </div>
+    <div class="under"><span>ComplexCompo · Two placements in one scene. Depth guidance does not replace harmonization (Figure D7 of the revised manuscript).</span><a href="static/application/figure-d7.jpg">Full Figure D7</a></div>
+  </section>
+</div>
+<section class="film" id="presentation">
+  <div class="wrap chapter">
+    <h2 id="video-heading"><span class="nb">Depth-to-RGB</span> Video Presentation</h2>
+    <video aria-labelledby="video-heading" controls="" height="720" id="presentation-player" playsinline="" poster="static/images/cat-poster.svg" preload="none" width="1280">
+<source src="static/media/depth-to-rgb.mp4" type="video/mp4"/>
+<track kind="captions" label="English" src="static/media/english.vtt" srclang="en"/>
+<a href="static/media/depth-to-rgb.mp4">Watch the Presentation (MP4)</a>
+</video>
+    <div>
+      <p>Watch the ladder rungs and the cat's pose appear in depth before the RGB image takes shape.</p>
+      <nav aria-label="Video chapters" class="presentation-chapters">
+<a data-time="0" href="static/media/depth-to-rgb.mp4#t=0"><span>0:00</span> Ladder Insertion</a>
+<a data-time="12" href="static/media/depth-to-rgb.mp4#t=12"><span>0:12</span> Cat Insertion</a>
+<a data-time="24" href="static/media/depth-to-rgb.mp4#t=24"><span>0:24</span> Experiments</a>
+</nav>
+      <div class="download"><a href="static/media/depth-to-rgb.mp4">MP4</a><a href="static/media/english.vtt" download>English Captions</a></div>
+    </div>
+  </div>
+</section>
+<section id="benchmarks" class="wrap chapter">
+      <div class="row-head"><h2>Comparison with 15 Baselines</h2><a href="#results"><span class="nb">Stage-1</span> &amp; <span class="nb">Stage-2</span> Results</a></div>
+      <p class="intent">Our AnyInsertion++ retains 52,918 curated training pairs from AnyInsertion. Its <span class="nb">category-disjoint</span> test split holds out 21 object tags. The asterisk marks <span class="nb">Insert-Anything</span> retrained on these data. PSNR is in dB. We align the depth estimates on the background before measuring error. The <span class="nb">target-depth</span> row uses the completed scene as an oracle.</p>
+      <div class="table-scroll" tabindex="0" role="group" aria-label="AnyInsertion++ category-disjoint, Table 3"><table class="full"><caption>AnyInsertion++ · <span class="nb">Category-Disjoint</span> · 139 Edits · Table 3</caption><thead><tr><th scope="col">Method</th><th scope="col">Backbone</th><th scope="col">AbsRel ↓</th><th scope="col">δ<sub>1</sub> ↑</th><th scope="col">RMSE ↓</th><th scope="col">PSNR ↑</th><th scope="col">LPIPS ↓</th><th scope="col"><span class="nb">CLIP-I</span> ↑</th><th scope="col"><span class="nb">DINO-I</span> ↑</th></tr></thead><tbody><tr><th scope="row"><span class="nb">Paint-by-Example</span> <small>[CVPR'23]</small></th><td data-stat="Backbone">SD1.5</td><td data-stat="AbsRel ↓">0.136</td><td data-stat="δ₁ ↑">0.871</td><td data-stat="RMSE ↓">0.074</td><td data-stat="PSNR ↑">17.6</td><td data-stat="LPIPS ↓">0.258</td><td data-stat="CLIP-I ↑">0.676</td><td data-stat="DINO-I ↑">0.401</td></tr><tr><th scope="row"><span class="nb">TF-ICON</span> <small>[ICCV'23]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.382</td><td data-stat="δ₁ ↑">0.633</td><td data-stat="RMSE ↓">0.135</td><td data-stat="PSNR ↑">16.9</td><td data-stat="LPIPS ↓">0.366</td><td data-stat="CLIP-I ↑">0.542</td><td data-stat="DINO-I ↑">0.217</td></tr><tr><th scope="row">AnyDoor <small>[CVPR'24]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.258</td><td data-stat="δ₁ ↑">0.752</td><td data-stat="RMSE ↓">0.096</td><td data-stat="PSNR ↑">17.2</td><td data-stat="LPIPS ↓">0.308</td><td data-stat="CLIP-I ↑">0.714</td><td data-stat="DINO-I ↑">0.503</td></tr><tr><th scope="row">MimicBrush <small>[NeurIPS'24]</small></th><td data-stat="Backbone">SD1.5</td><td data-stat="AbsRel ↓">0.090</td><td data-stat="δ₁ ↑">0.926</td><td data-stat="RMSE ↓">0.049</td><td data-stat="PSNR ↑">20.2</td><td data-stat="LPIPS ↓">0.174</td><td data-stat="CLIP-I ↑">0.795</td><td data-stat="DINO-I ↑">0.669</td></tr><tr><th scope="row">BIFRÖST <small>[NeurIPS'24]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.120</td><td data-stat="δ₁ ↑">0.905</td><td data-stat="RMSE ↓">0.052</td><td data-stat="PSNR ↑">19.4</td><td data-stat="LPIPS ↓">0.243</td><td data-stat="CLIP-I ↑">0.731</td><td data-stat="DINO-I ↑">0.565</td></tr><tr><th scope="row">DreamFuse <small>[ICCV'25]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.227</td><td data-stat="δ₁ ↑">0.799</td><td data-stat="RMSE ↓">0.089</td><td data-stat="PSNR ↑">17.3</td><td data-stat="LPIPS ↓">0.301</td><td data-stat="CLIP-I ↑">0.746</td><td data-stat="DINO-I ↑">0.675</td></tr><tr><th scope="row">UniCombine <small>[ICCV'25]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.190</td><td data-stat="δ₁ ↑">0.839</td><td data-stat="RMSE ↓">0.079</td><td data-stat="PSNR ↑">19.3</td><td data-stat="LPIPS ↓">0.226</td><td data-stat="CLIP-I ↑">0.796</td><td data-stat="DINO-I ↑">0.764</td></tr><tr><th scope="row"><span class="nb">Personalize-Anything</span> <small>[AAAI'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.188</td><td data-stat="δ₁ ↑">0.830</td><td data-stat="RMSE ↓">0.074</td><td data-stat="PSNR ↑">19.7</td><td data-stat="LPIPS ↓">0.322</td><td data-stat="CLIP-I ↑">0.704</td><td data-stat="DINO-I ↑">0.602</td></tr><tr><th scope="row"><span class="nb">Insert-Anything*</span> <small>[AAAI'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.119</td><td data-stat="δ₁ ↑">0.914</td><td data-stat="RMSE ↓">0.048</td><td data-stat="PSNR ↑">21.6</td><td data-stat="LPIPS ↓">0.176</td><td data-stat="CLIP-I ↑">0.863</td><td data-stat="DINO-I ↑">0.887</td></tr><tr><th scope="row">SHINE <small>[ICLR'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.218</td><td data-stat="δ₁ ↑">0.827</td><td data-stat="RMSE ↓">0.088</td><td data-stat="PSNR ↑">17.5</td><td data-stat="LPIPS ↓">0.295</td><td data-stat="CLIP-I ↑">0.647</td><td data-stat="DINO-I ↑">0.443</td></tr><tr><th scope="row"><span class="nb">HiFi-Inpaint</span> <small>[CVPR'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.133</td><td data-stat="δ₁ ↑">0.893</td><td data-stat="RMSE ↓">0.067</td><td data-stat="PSNR ↑">18.7</td><td data-stat="LPIPS ↓">0.235</td><td data-stat="CLIP-I ↑">0.746</td><td data-stat="DINO-I ↑">0.665</td></tr><tr><th scope="row">DIRECT <small>[ICML'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.137</td><td data-stat="δ₁ ↑">0.877</td><td data-stat="RMSE ↓">0.073</td><td data-stat="PSNR ↑">19.4</td><td data-stat="LPIPS ↓">0.221</td><td data-stat="CLIP-I ↑">0.828</td><td data-stat="DINO-I ↑">0.749</td></tr><tr><th scope="row"><span class="nb">GPT-Image-1</span> <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.492</td><td data-stat="δ₁ ↑">0.591</td><td data-stat="RMSE ↓">0.149</td><td data-stat="PSNR ↑">13.2</td><td data-stat="LPIPS ↓">0.511</td><td data-stat="CLIP-I ↑">0.786</td><td data-stat="DINO-I ↑">0.782</td></tr><tr><th scope="row"><span class="nb">GPT-Image-2</span> <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.300</td><td data-stat="δ₁ ↑">0.735</td><td data-stat="RMSE ↓">0.116</td><td data-stat="PSNR ↑">14.8</td><td data-stat="LPIPS ↓">0.407</td><td data-stat="CLIP-I ↑">0.902</td><td data-stat="DINO-I ↑">0.912</td></tr><tr><th scope="row">Nano Banana 2 <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.237</td><td data-stat="δ₁ ↑">0.812</td><td data-stat="RMSE ↓">0.091</td><td data-stat="PSNR ↑">16.5</td><td data-stat="LPIPS ↓">0.328</td><td data-stat="CLIP-I ↑">0.922</td><td data-stat="DINO-I ↑">0.905</td></tr><tr class="emph"><th scope="row">D2R</th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.067</td><td data-stat="δ₁ ↑">0.970</td><td data-stat="RMSE ↓">0.030</td><td data-stat="PSNR ↑">24.0</td><td data-stat="LPIPS ↓">0.117</td><td data-stat="CLIP-I ↑">0.923</td><td data-stat="DINO-I ↑">0.916</td></tr><tr><th scope="row">D2R with Target Depth</th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.059</td><td data-stat="δ₁ ↑">0.977</td><td data-stat="RMSE ↓">0.024</td><td data-stat="PSNR ↑">24.8</td><td data-stat="LPIPS ↓">0.108</td><td data-stat="CLIP-I ↑">0.927</td><td data-stat="DINO-I ↑">0.929</td></tr></tbody></table></div><div class="table-scroll" tabindex="0" role="group" aria-label="AnyInsertion++ in-distribution, Table 2"><table class="full"><caption>AnyInsertion++ · <span class="nb">In-Distribution</span> · 287 Edits · Table 2</caption><thead><tr><th scope="col">Method</th><th scope="col">Backbone</th><th scope="col">AbsRel ↓</th><th scope="col">δ<sub>1</sub> ↑</th><th scope="col">RMSE ↓</th><th scope="col">PSNR ↑</th><th scope="col">LPIPS ↓</th><th scope="col"><span class="nb">CLIP-I</span> ↑</th><th scope="col"><span class="nb">DINO-I</span> ↑</th></tr></thead><tbody><tr><th scope="row"><span class="nb">Paint-by-Example</span> <small>[CVPR'23]</small></th><td data-stat="Backbone">SD1.5</td><td data-stat="AbsRel ↓">0.112</td><td data-stat="δ₁ ↑">0.885</td><td data-stat="RMSE ↓">0.085</td><td data-stat="PSNR ↑">17.7</td><td data-stat="LPIPS ↓">0.305</td><td data-stat="CLIP-I ↑">0.682</td><td data-stat="DINO-I ↑">0.427</td></tr><tr><th scope="row"><span class="nb">TF-ICON</span> <small>[ICCV'23]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.205</td><td data-stat="δ₁ ↑">0.779</td><td data-stat="RMSE ↓">0.118</td><td data-stat="PSNR ↑">17.2</td><td data-stat="LPIPS ↓">0.414</td><td data-stat="CLIP-I ↑">0.545</td><td data-stat="DINO-I ↑">0.262</td></tr><tr><th scope="row">AnyDoor <small>[CVPR'24]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.173</td><td data-stat="δ₁ ↑">0.841</td><td data-stat="RMSE ↓">0.091</td><td data-stat="PSNR ↑">17.5</td><td data-stat="LPIPS ↓">0.370</td><td data-stat="CLIP-I ↑">0.770</td><td data-stat="DINO-I ↑">0.634</td></tr><tr><th scope="row">MimicBrush <small>[NeurIPS'24]</small></th><td data-stat="Backbone">SD1.5</td><td data-stat="AbsRel ↓">0.066</td><td data-stat="δ₁ ↑">0.950</td><td data-stat="RMSE ↓">0.048</td><td data-stat="PSNR ↑">19.5</td><td data-stat="LPIPS ↓">0.218</td><td data-stat="CLIP-I ↑">0.771</td><td data-stat="DINO-I ↑">0.623</td></tr><tr><th scope="row">BIFRÖST <small>[NeurIPS'24]</small></th><td data-stat="Backbone">SD2.1</td><td data-stat="AbsRel ↓">0.099</td><td data-stat="δ₁ ↑">0.911</td><td data-stat="RMSE ↓">0.056</td><td data-stat="PSNR ↑">19.4</td><td data-stat="LPIPS ↓">0.314</td><td data-stat="CLIP-I ↑">0.764</td><td data-stat="DINO-I ↑">0.649</td></tr><tr><th scope="row">DreamFuse <small>[ICCV'25]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.127</td><td data-stat="δ₁ ↑">0.887</td><td data-stat="RMSE ↓">0.077</td><td data-stat="PSNR ↑">17.8</td><td data-stat="LPIPS ↓">0.334</td><td data-stat="CLIP-I ↑">0.738</td><td data-stat="DINO-I ↑">0.612</td></tr><tr><th scope="row">UniCombine <small>[ICCV'25]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.073</td><td data-stat="δ₁ ↑">0.950</td><td data-stat="RMSE ↓">0.046</td><td data-stat="PSNR ↑">17.6</td><td data-stat="LPIPS ↓">0.289</td><td data-stat="CLIP-I ↑">0.754</td><td data-stat="DINO-I ↑">0.654</td></tr><tr><th scope="row"><span class="nb">Personalize-Anything</span> <small>[AAAI'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.177</td><td data-stat="δ₁ ↑">0.835</td><td data-stat="RMSE ↓">0.104</td><td data-stat="PSNR ↑">17.5</td><td data-stat="LPIPS ↓">0.459</td><td data-stat="CLIP-I ↑">0.706</td><td data-stat="DINO-I ↑">0.554</td></tr><tr><th scope="row"><span class="nb">Insert-Anything*</span> <small>[AAAI'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.062</td><td data-stat="δ₁ ↑">0.963</td><td data-stat="RMSE ↓">0.036</td><td data-stat="PSNR ↑">21.2</td><td data-stat="LPIPS ↓">0.213</td><td data-stat="CLIP-I ↑">0.887</td><td data-stat="DINO-I ↑">0.909</td></tr><tr><th scope="row">SHINE <small>[ICLR'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.162</td><td data-stat="δ₁ ↑">0.840</td><td data-stat="RMSE ↓">0.092</td><td data-stat="PSNR ↑">17.2</td><td data-stat="LPIPS ↓">0.331</td><td data-stat="CLIP-I ↑">0.652</td><td data-stat="DINO-I ↑">0.493</td></tr><tr><th scope="row"><span class="nb">HiFi-Inpaint</span> <small>[CVPR'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.104</td><td data-stat="δ₁ ↑">0.905</td><td data-stat="RMSE ↓">0.076</td><td data-stat="PSNR ↑">19.0</td><td data-stat="LPIPS ↓">0.262</td><td data-stat="CLIP-I ↑">0.757</td><td data-stat="DINO-I ↑">0.661</td></tr><tr><th scope="row">DIRECT <small>[ICML'26]</small></th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.088</td><td data-stat="δ₁ ↑">0.922</td><td data-stat="RMSE ↓">0.069</td><td data-stat="PSNR ↑">19.4</td><td data-stat="LPIPS ↓">0.249</td><td data-stat="CLIP-I ↑">0.832</td><td data-stat="DINO-I ↑">0.759</td></tr><tr><th scope="row"><span class="nb">GPT-Image-1</span> <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.468</td><td data-stat="δ₁ ↑">0.568</td><td data-stat="RMSE ↓">0.162</td><td data-stat="PSNR ↑">12.6</td><td data-stat="LPIPS ↓">0.607</td><td data-stat="CLIP-I ↑">0.765</td><td data-stat="DINO-I ↑">0.767</td></tr><tr><th scope="row"><span class="nb">GPT-Image-2</span> <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.206</td><td data-stat="δ₁ ↑">0.796</td><td data-stat="RMSE ↓">0.113</td><td data-stat="PSNR ↑">15.0</td><td data-stat="LPIPS ↓">0.432</td><td data-stat="CLIP-I ↑">0.872</td><td data-stat="DINO-I ↑">0.888</td></tr><tr><th scope="row">Nano Banana 2 <small>[Tested <span class="nb">2026-08]</span></small></th><td data-stat="Backbone">Proprietary</td><td data-stat="AbsRel ↓">0.175</td><td data-stat="δ₁ ↑">0.844</td><td data-stat="RMSE ↓">0.094</td><td data-stat="PSNR ↑">16.1</td><td data-stat="LPIPS ↓">0.365</td><td data-stat="CLIP-I ↑">0.901</td><td data-stat="DINO-I ↑">0.874</td></tr><tr class="emph"><th scope="row">D2R</th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.048</td><td data-stat="δ₁ ↑">0.978</td><td data-stat="RMSE ↓">0.028</td><td data-stat="PSNR ↑">22.2</td><td data-stat="LPIPS ↓">0.172</td><td data-stat="CLIP-I ↑">0.927</td><td data-stat="DINO-I ↑">0.931</td></tr><tr><th scope="row">D2R with Target Depth</th><td data-stat="Backbone">FLUX.1</td><td data-stat="AbsRel ↓">0.044</td><td data-stat="δ₁ ↑">0.982</td><td data-stat="RMSE ↓">0.023</td><td data-stat="PSNR ↑">22.7</td><td data-stat="LPIPS ↓">0.167</td><td data-stat="CLIP-I ↑">0.931</td><td data-stat="DINO-I ↑">0.938</td></tr></tbody></table></div>
+</section>
+<div class="wrap">
+  <section class="chapter tail" id="release">
+    <div><h2>Code &amp; Data</h2><p>Inference code, checkpoints for both stages and AnyInsertion++ are planned first. Training code will follow.</p><a href="https://github.com/shjo-april/Depth2RGB#code-release">Release Plan on GitHub</a></div>
+    <div id="bibtex"><div class="row-head"><h2>Citation</h2><button id="copy" class="tool replay">Copy BibTeX</button></div>
+      <pre><code id="citation-text">@article{jo2026d2r,
   title   = {Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing},
   author  = {Jo, Sanghyun and Lim, Chae Yeon and Lee, Donghwan and Kim, Sihyun and Kim, Soo Ye and Kim, Kyungsu},
   journal = {arXiv preprint arXiv:2610.09125},
   year    = {2026}
-}</pre>
-        </div>
-    </div>
-</section>
-
-<!-- ===== Footer ===== -->
-<footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-left">
-                <span class="footer-logo">Depth-to-RGB</span>
-                <span class="footer-venue">Under Review &middot; arXiv:2610.09125</span>
-            </div>
-            <div class="footer-right">
-                Template inspired by <a href="https://nerfies.github.io" target="_blank">Nerfies</a> &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
-            </div>
-        </div>
-    </div>
-</footer>
-
-<script>
-// ===== Copy BibTeX =====
-function copyBibtex() {
-    const text = document.getElementById('bibtexCode').textContent;
-    navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector('.copy-btn span');
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy', 2000);
-    });
-}
-
-// ===== Copy e-mail on click =====
-// A click copies the address and shows "Copied"; without the Clipboard API (plain http) the mailto link opens instead.
-document.querySelectorAll('.copy-email').forEach(a => {
-    a.addEventListener('click', e => {
-        if (!navigator.clipboard) return;
-        e.preventDefault();
-        navigator.clipboard.writeText(a.textContent.trim()).then(() => {
-            a.classList.add('copied');
-            setTimeout(() => a.classList.remove('copied'), 1600);
-        });
-    });
-});
-
-// ===== Depth / RGB divider =====
-// The depth layer ends at the divider, which leans by up to 15% of the width and stands upright at both ends.
-// The slider takes the keyboard. Pointers are read on the stage, so that a vertical swipe still scrolls the page
-// and only a sideways drag or a tap moves the divider.
-const stage = document.querySelector('.compare');
-const slider = stage.querySelector('input');
-let grab = null;
-function placeDivider(x) {
-    const lean = Math.min(15, x, 100 - x);
-    stage.style.setProperty('--top', (x + lean) + '%');
-    stage.style.setProperty('--bottom', (x - lean) + '%');
-    stage.style.setProperty('--mid', x + '%');
-    slider.setAttribute('aria-valuetext', Math.round(x) + '% depth');
-}
-function followPointer(e) {
-    const box = stage.getBoundingClientRect();
-    const x = Math.min(100, Math.max(0, (e.clientX - box.left) / box.width * 100));
-    slider.value = x;
-    placeDivider(x);
-}
-stage.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    grab = { x: e.clientX, y: e.clientY, live: e.pointerType === 'mouse' };
-    stage.setPointerCapture(e.pointerId);
-    if (grab.live) followPointer(e);
-});
-stage.addEventListener('pointermove', e => {
-    if (!grab) return;
-    grab.live = grab.live || Math.abs(e.clientX - grab.x) > Math.abs(e.clientY - grab.y);
-    if (grab.live) followPointer(e);
-});
-stage.addEventListener('pointerup', e => {
-    if (grab && !grab.live) followPointer(e);
-    grab = null;
-});
-stage.addEventListener('pointercancel', () => { grab = null; });
-slider.addEventListener('input', () => placeDivider(Number(slider.value)));
-placeDivider(Number(slider.value));
-
-// ===== Floating Nav =====
-const nav = document.getElementById('floatingNav');
-window.addEventListener('scroll', () => {
-    nav.classList.toggle('visible', window.scrollY > 520);
-});
-
-// ===== Scroll Animations =====
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const delay = entry.target.dataset.delay || 0;
-            setTimeout(() => {
-                entry.target.classList.add('animate-in');
-            }, parseInt(delay));
-            observer.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
-</script>
-
-</body>
-</html>
+}</code></pre><span id="copied" aria-live="polite" class="sr"></span></div>
+  </section>
+  <section class="thanks"><h3>Acknowledgements</h3><p>We thank the <a href="https://song-wensong.github.io/insert-anything/"><span class="nb">Insert-Anything</span></a> authors for sharing AnyInsertion, the basis of AnyInsertion++. We thank the <a href="https://depth-anything-v2.github.io/">Depth Anything</a> team, <a href="https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev">Black Forest Labs</a>, and the researchers who shared the depth estimators and image diffusion models evaluated in this work.</p></section>
+</div>
+</main>
+<footer><div class="wrap"><a href="#top"><span class="nb">Depth-to-RGB</span></a><span>Under Review · <a href="https://arxiv.org/abs/2610.09125">arXiv:2610.09125</a></span></div></footer>
+</body></html>

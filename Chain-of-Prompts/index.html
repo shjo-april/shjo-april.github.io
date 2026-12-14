@@ -1,478 +1,416 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/site-logo/favicon_32.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="../assets/img/site-logo/favicon_48.png">
-    <link rel="apple-touch-icon" href="../assets/img/site-logo/apple_touch_180.png">
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chain-of-Prompts: One Click per Cell Type Suffices</title>
-    <meta name="description" content="Chain-of-Prompts (CoP): Training-free Group Interaction for Cell Instance Segmentation. ACCV 2026 (Oral).">
-    <meta name="keywords" content="Chain-of-Prompts, CoP, cell instance segmentation, SAM, interactive segmentation, group prompting, training-free, histopathology">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Chain-of-Prompts: One Click per Cell Type Suffices">
-    <meta property="og:description" content="One Click per Cell Type Suffices: Training-free Group Interaction for Cell Instance Segmentation">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://shjo-april.github.io/Chain-of-Prompts/">
-    <meta property="og:image" content="https://shjo-april.github.io/index_files/CoP.png">
-    <meta property="og:image:width" content="1250">
-    <meta property="og:image:height" content="1000">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Academicons & Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <link rel="stylesheet" href="static/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Chain-of-Prompts: One Click per Cell Type Suffices</title>
+<meta name="description" content="Chain-of-Prompts works with µSAM and SAM3 without retraining. Across 11 benchmarks, it reduces user clicks for cell instance segmentation by 97.6%. ACCV 2026 Oral.">
+<meta name="keywords" content="Chain-of-Prompts, CoP, cell instance segmentation, SAM, interactive segmentation, group prompting, training-free, histopathology">
+<meta property="og:title" content="Chain-of-Prompts: One Click per Cell Type Suffices">
+<meta property="og:type" content="website">
+<meta property="og:description" content="CoP finds similar cells with µSAM or SAM3 without retraining. The demo compares SAM3 with and without CoP on the same images.">
+<meta property="og:url" content="https://shjo-april.github.io/Chain-of-Prompts/">
+<link rel="canonical" href="https://shjo-april.github.io/Chain-of-Prompts/">
+<meta property="og:image" content="https://shjo-april.github.io/index_files/CoP.png">
+<meta property="og:image:width" content="1250"><meta property="og:image:height" content="1000">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/site-logo/favicon_32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/site-logo/favicon_48.png">
+<link rel="apple-touch-icon" href="../assets/img/site-logo/apple_touch_180.png">
+<link rel="stylesheet" href="static/site.css">
+<script defer src="static/runs/data.js"></script><script defer src="static/site.js"></script>
 </head>
-<body>
-
-<!-- ===== Floating Nav ===== -->
-<nav class="floating-nav" id="floatingNav">
-    <div class="nav-inner">
-        <span class="nav-logo">Chain-of-Prompts</span>
-        <div class="nav-links">
-            <a href="#abstract">Abstract</a>
-            <a href="#method">Method</a>
-            <a href="#results">Results</a>
-            <a href="#bibtex">BibTeX</a>
-        </div>
+<body id="top">
+<a class="skip" href="#demo">Skip to the Comparison</a>
+<header class="mast">
+  <div class="wrap navrow">
+    <a class="wordmark" href="#top"><img height="28" width="28" src="../assets/img/site-logo/logo_28.png" srcset="../assets/img/site-logo/logo_28.png 1x, ../assets/img/site-logo/logo_56.png 2x, ../assets/img/site-logo/logo_84.png 3x" alt="">Chain-of-Prompts</a>
+    <nav aria-label="Project"><a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a href="#cost">Cost</a><a href="#video">Video</a><a href="#bibtex">Citation</a></nav>
+    <div class="quick">
+      <a href="https://openaccess.thecvf.com/content/ACCV2026/papers/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.pdf" aria-label="Paper"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 10h6m-6 4h6"/></svg>Paper</a>
+      <a href="https://github.com/shjo-april/Chain-of-Prompts" aria-label="GitHub"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 2 8 18"/></svg>GitHub</a>
     </div>
-</nav>
-
-<!-- ===== Hero: title panel ===== -->
-<header class="hero">
-    <div class="container">
-        <div class="hero-card">
-            <div class="venues">
-                <a class="venue-badge" href="https://accv2026.org/conference-program/#oral-8" target="_blank" title="ACCV 2026, Oral Session 8: Segmentation &amp; Medical Imaging"><span class="venue-name">ACCV 2026</span><span class="venue-award">Oral</span></a>
-                <a class="venue-badge" href="https://asci.artificialintelligencepathology.org/#asci-spotlights" target="_blank" title="NeurIPS 2026 Workshop ASCI, Spotlight (non-archival)"><span class="venue-name">NeurIPS 2026 Workshop<span class="venue-ws"> ASCI</span></span><span class="venue-award">Spotlight</span></a>
-            </div>
-
-            <h1 class="hero-title">Chain-of-Prompts</h1>
-            <p class="hero-sub">One Click per Cell Type Suffices: Training-free Group Interaction for Cell Instance Segmentation</p>
-            <div class="venue-note">
-                <p>
-                    <strong class="award">ACCV 2026 Oral.</strong>
-                    Accepted at ACCV 2026, the Asian Conference on Computer Vision, and selected as one of <strong>36 oral papers</strong> among 378 accepted,
-                    <span title="ACCV 2026 has not published its submission count. The estimate comes from paper IDs running up to 1417 (36 / 1417 ≈ 2.5%).">an estimated top 3% of submissions</span>
-                    (<a href="https://accv2026.org/conference-program/#oral-8" target="_blank">Oral Session 8: Segmentation &amp; Medical Imaging</a>).
-                </p>
-                <p>
-                    <strong class="award">NeurIPS 2026 Workshop ASCI Spotlight.</strong>
-                    Also selected as one of <strong>10 spotlight talks</strong> at
-                    <a href="https://asci.artificialintelligencepathology.org/#asci-spotlights" target="_blank">AI at Scale for Clinical Impact: Cancer Pathology Foundation Models</a>.
-                    The workshop version is <strong style="white-space:nowrap">non-archival</strong>: it is not included in the workshop proceedings.
-                </p>
-            </div>
-
-            <!-- Authors -->
-            <div class="authors">
-                <span class="author"><a href="https://shjo-april.github.io/" target="_blank">Sanghyun Jo</a><sup>1,2</sup></span>
-                <span class="author"><a href="https://scholar.google.com/citations?user=DeXBsToAAAAJ&hl=en" target="_blank">Seo Jin Lee</a><sup>1</sup></span>
-                <span class="author"><a href="https://seohyunghong.github.io/" target="_blank">Seohyung Hong</a><sup>1</sup></span>
-                <span class="author"><a href="https://scholar.google.com/citations?user=DkFZubgAAAAJ&hl=en" target="_blank">Yoorim Gang</a><sup>1</sup></span>
-                <span class="author"><a href="https://sites.google.com/view/hyeongsub/" target="_blank">Hyeongsub Kim</a><sup>1,3</sup></span>
-                <span class="author"><a href="https://cgt.snu.ac.kr/principal-investigator" target="_blank">Hyungseok Seo</a><sup>1,†</sup></span>
-                <span class="author"><a href="https://aibl.snu.ac.kr/pi-information" target="_blank">Kyungsu Kim</a><sup>1,†</sup></span>
-            </div>
-
-            <!-- Affiliations -->
-            <div class="affils">
-                <span class="affil"><sup>1</sup><img src="static/images/snu.png" srcset="static/images/snu.png 1x, static/images/snu_2x.png 2x" width="38" height="40" alt=""><span>Seoul National University</span></span>
-                <span class="affil"><sup>2</sup><img src="static/images/ogq.png" srcset="static/images/ogq.png 1x, static/images/ogq_2x.png 2x" width="82" height="26" alt="OGQ"></span>
-                <span class="affil"><sup>3</sup><img src="static/images/lgcns.png" srcset="static/images/lgcns.png 1x, static/images/lgcns_2x.png 2x" width="99" height="24" alt="LG CNS"></span>
-            </div>
-            <div class="author-note"><sup>†</sup> Corresponding authors: <a href="mailto:h.seo@snu.ac.kr" class="copy-email" title="Click to copy">h.seo@snu.ac.kr</a>, <a href="mailto:kyskim@snu.ac.kr" class="copy-email" title="Click to copy">kyskim@snu.ac.kr</a></div>
-
-            <!-- Action Buttons -->
-            <div class="hero-actions">
-                <a href="https://arxiv.org/pdf/2605.29429" target="_blank" class="btn btn-primary">
-                    <i class="fa-solid fa-file-pdf"></i><span>Paper</span>
-                </a>
-                <a href="https://arxiv.org/abs/2605.29429" target="_blank" class="btn btn-secondary">
-                    <i class="ai ai-arxiv"></i><span>arXiv</span>
-                </a>
-                <a href="https://github.com/shjo-april/Chain-of-Prompts" target="_blank" class="btn btn-secondary">
-                    <i class="fa-brands fa-github"></i><span>Code</span>
-                </a>
-                <a class="btn btn-secondary btn-disabled" aria-disabled="true" tabindex="-1" title="Coming soon">
-                    <i class="fa-solid fa-person-chalkboard"></i><span>Slides</span><span class="soon">Soon</span>
-                </a>
-                <a class="btn btn-secondary btn-disabled" aria-disabled="true" tabindex="-1" title="Coming soon">
-                    <i class="fa-solid fa-image"></i><span>Poster</span><span class="soon">Soon</span>
-                </a>
-            </div>
-
-            <a class="lab-logo" href="https://aibl.snu.ac.kr" target="_blank" title="SNU AIBL: Artificial Intelligence &amp; Biomedicine Lab">
-                <img src="static/images/aibl.png" srcset="static/images/aibl.png 1x, static/images/aibl_2x.png 2x" width="119" height="104" alt="AIBL, Seoul National University">
-            </a>
-        </div>
-    </div>
+  </div>
 </header>
-
-<!-- ===== Hero Demo: Main Visualization ===== -->
-<section class="section section-tight">
-    <div class="container">
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <video autoplay muted loop playsinline poster="static/images/hero_poster.jpg" aria-label="SAM 3 without CoP and with CoP on the same clicks: an H&amp;E image (CoNSeP) and a label-free phase-contrast image (LIVECell)">
-                    <source src="static/images/hero.webm" type="video/webm">
-                    <source src="static/images/hero.mp4" type="video/mp4">
-                </video>
-            </div>
-            <p class="figure-caption">
-                <strong>The same clicks with and without CoP</strong>, on an H&amp;E image (CoNSeP) and a label-free phase-contrast image (LIVECell).
-                SAM 3 alone segments only the clicked cells (AJI 0.009 and 0.004), while CoP reaches AJI <strong>0.451</strong> and <strong>0.699</strong>
-                from the same 3 clicks and 1 click. Clicking every cell takes 245 and 87 clicks to reach 0.499 and 0.748.
-                The <a href="https://github.com/shjo-april/Chain-of-Prompts#-reproducing-the-hero-gif" target="_blank">code repository</a> reproduces this demo from the recorded runs.
-            </p>
-        </div>
-
-        <div class="insight" data-animate>
-            <div class="insight-label">Key Insight</div>
-            <p class="insight-text">
-                SAM's frozen image encoder already <strong>clusters same-type cells</strong> in its feature space before any prompt is given.
-                CoP exploits this property to propagate <strong>a single click per cell type</strong> to all instances of that type, retaining
-                <strong>over 90% of per-instance performance across eleven benchmarks</strong> while cutting annotation clicks by
-                <strong>97.6% on average (42.5&times; fewer)</strong>, fully training-free.
-            </p>
-        </div>
+<main>
+  <section class="intro wrap" aria-labelledby="name">
+    <div>
+      <div class="recognition"><a href="https://accv2026.org/conference-program/#oral-8">ACCV 2026 Oral</a><a href="https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6" title="36 oral presentations from 1,308 submissions (2.75%)">Top 2% (36 of 1,308 submissions)</a><a href="https://asci.artificialintelligencepathology.org/#asci-spotlights" title="NeurIPS 2026 Workshop ASCI, Spotlight: one of 10 spotlight talks (non-archival)">NeurIPS 2026 Workshop ASCI <span class="keep">Spotlight (Top-10)</span></a></div>
+      <h1 id="name">Chain-of-Prompts</h1>
+      <p class="title"><span class="phrase">One Click per Cell Type Suffices:</span> <span class="phrase">Training-free Group Interaction</span> <span class="phrase">for Cell Instance Segmentation</span></p>
     </div>
-</section>
-
-<!-- ===== Motivation (Teaser): the problem ===== -->
-<section class="section section-tint">
-    <div class="container">
-        <h2 class="section-title" data-animate>Motivation</h2>
-        <p class="section-lead" data-animate>
-            Cell-specific models break on unseen cell types, while interactive foundation models such as SAM3
-            require one click per instance. <strong>Neither path scales to histopathology images with hundreds of cells.</strong>
-        </p>
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img src="static/images/teaser.png" alt="Pretrained models fail on unseen cell types; SAM3 needs per-instance clicks">
-            </div>
-            <p class="figure-caption">
-                <strong>Existing pipelines force a hard trade-off.</strong>
-                Cell-specific baselines and open-vocabulary detectors miss out-of-distribution cell types (red dashed boxes),
-                and SAM3 generalizes only by clicking every cell (<em>e.g.</em>, 245 clicks per image).
-            </p>
-        </div>
+    <div class="credits">
+      <div class="authors"><span><a href="https://shjo-april.github.io/">Sanghyun Jo</a><sup>1,2</sup>,</span> <span><a href="https://scholar.google.com/citations?user=DeXBsToAAAAJ&amp;hl=en">Seo Jin Lee</a><sup>1</sup>,</span> <span><a href="https://seohyunghong.github.io/">Seohyung Hong</a><sup>1</sup>,</span> <span><a href="https://scholar.google.com/citations?user=DkFZubgAAAAJ&amp;hl=en">Yoorim Gang</a><sup>1</sup>,</span> <span><a href="https://sites.google.com/view/hyeongsub/">Hyeongsub Kim</a><sup>1,3</sup>,</span> <span><a href="https://cgt.snu.ac.kr/principal-investigator">Hyungseok Seo</a><sup>1,†</sup>,</span> <span><a href="https://aibl.snu.ac.kr/pi-information">Kyungsu Kim</a><sup>1,†</sup></span></div>
+      <div class="institutions">
+        <span><sup>1</sup><img src="static/brand/snu.png" srcset="static/brand/snu.png 1x, static/brand/snu_2x.png 2x" width="38" height="40" alt="">Seoul National<br>University</span>
+        <span><sup>2</sup><img src="static/brand/ogq.png" srcset="static/brand/ogq.png 1x, static/brand/ogq_2x.png 2x" width="82" height="26" alt="OGQ"></span>
+        <span><sup>3</sup><img src="static/brand/lgcns.png" srcset="static/brand/lgcns.png 1x, static/brand/lgcns_2x.png 2x" width="99" height="24" alt="LG CNS"></span>
+        <a href="https://aibl.snu.ac.kr" title="SNU AIBL: Artificial Intelligence &amp; Biomedicine Lab"><img src="static/brand/aibl.png" srcset="static/brand/aibl.png 1x, static/brand/aibl_2x.png 2x" width="55" height="48" alt="AIBL, Seoul National University"></a>
+      </div>
+      <div class="mail"><span>† Corresponding Authors</span> <span><a href="mailto:h.seo@snu.ac.kr">h.seo@snu.ac.kr</a> · <a href="mailto:kyskim@snu.ac.kr">kyskim@snu.ac.kr</a></span></div>
+      <div class="links"><a href="https://openaccess.thecvf.com/content/ACCV2026/html/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.html">CVF</a><a href="https://arxiv.org/abs/2605.29429">arXiv</a><a href="static/data/Poster.pdf">Poster</a><span class="slide-links"><a href="static/ACCV2026_CoP_Oral_Public.pdf">Slides (PDF)</a><a href="static/ACCV2026_CoP_Oral_Public.pptx" download title="Download the presentation slides in PowerPoint">PPTX</a></span><a href="#video">Video Demo</a><a href="#abstract">Abstract</a></div>
     </div>
-</section>
+  </section>
 
-<!-- ===== Our Approach (Highlight): the solution ===== -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title" data-animate>Our Approach: Group Prompting</h2>
-        <p class="section-lead" data-animate>
-            We replace per-instance clicking, the long-standing <em>O(N)</em> bottleneck, with
-            <strong>Group Prompting</strong>: one click per cell type, recursively propagated across all same-type cells.
-        </p>
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img src="static/images/figure2.png" alt="Group Prompting O(T) vs. per-instance O(N) on CoNSeP/test_2, with AJI vs. number of prompts">
-            </div>
-            <p class="figure-caption">
-                <strong>From 245 Clicks to 3 on CoNSeP/test_2.</strong>
-                Per-instance prompting <em>O(N)</em> needs 245 clicks to reach the upper bound, while Group Prompting <em>O(T)</em>
-                reaches <strong>93.9% of that upper bound</strong> from just <strong>3 clicks</strong> (one per cell type),
-                <strong>81.7&times; fewer prompts</strong>.
-            </p>
+  <section id="demo" class="wash">
+    <div class="wrap showcase">
+      <div class="heading">
+        <div class="demo-brief">
+          <h2>From 245 Clicks to 3</h2>
+          <p>Click <b>one cell per type</b>. CoP finds similar cells using the frozen encoder of <a class="keep" href="#results">µSAM or SAM3</a>.</p>
+          <span class="demo-model">Demo Model <strong>SAM3</strong></span>
         </div>
+        <div class="tools js"><button data-toggle="he" aria-pressed="false">Show Input</button><button data-replay="he" class="action">Replay CoP</button></div>
+      </div>
+      <div class="fields he" id="he-fields" style="--ratio:1000/1000"><figure class="field sam">
+          <figcaption><span>SAM3</span><strong class="clicks">245 clicks</strong></figcaption>
+          <div class="photo"><img alt="CoNSeP test_2 stained tissue" src="static/runs/he.webp" width="1000" height="1000" fetchpriority="high">
+          <canvas width="1000" height="1000" aria-label="SAM3 segmentation from 245 clicks"></canvas><noscript><img class="fallback" src="static/runs/he-sam.webp" alt="Final SAM3 masks"></noscript><div class="marks"><span class="pin" style="left:29.200%;top:39.500%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span><span class="pin" style="left:17.100%;top:53.900%"><button type="button" data-seed="1" aria-label="Magnify click 2 in all three images" aria-pressed="false">2</button></span><span class="pin" style="left:68.400%;top:95.800%"><button type="button" data-seed="2" aria-label="Magnify click 3 in all three images" aria-pressed="false">3</button></span></div></div>
+          <div class="metrics"><span class="protocol">Per Cell</span><span class="aji"><b>0.499</b> AJI</span></div>
+        </figure><figure class="field seed">
+          <figcaption><span>SAM3</span><strong class="clicks">3 clicks</strong></figcaption>
+          <div class="photo"><img alt="CoNSeP test_2 stained tissue" src="static/runs/he.webp" width="1000" height="1000" fetchpriority="high">
+          <canvas width="1000" height="1000" aria-label="SAM3 segmentation from 3 clicks"></canvas><div class="marks"><span class="pin" style="left:29.200%;top:39.500%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span><span class="pin" style="left:17.100%;top:53.900%"><button type="button" data-seed="1" aria-label="Magnify click 2 in all three images" aria-pressed="false">2</button></span><span class="pin" style="left:68.400%;top:95.800%"><button type="button" data-seed="2" aria-label="Magnify click 3 in all three images" aria-pressed="false">3</button></span></div></div>
+          <div class="metrics"><span class="protocol">Initial Clicks Only</span><span class="aji"><b>0.009</b> AJI</span></div>
+        </figure><figure class="field cop">
+          <figcaption><span>SAM3 + CoP</span><strong class="clicks">3 clicks</strong></figcaption>
+          <div class="photo"><img alt="CoNSeP test_2 stained tissue" src="static/runs/he.webp" width="1000" height="1000" fetchpriority="high">
+          <canvas width="1000" height="1000" aria-label="SAM3 + CoP segmentation from 3 clicks"></canvas><noscript><img class="fallback" src="static/runs/he-cop.webp" alt="Final SAM3 + CoP masks"></noscript><div class="marks"><span class="pin" style="left:29.200%;top:39.500%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span><span class="pin" style="left:17.100%;top:53.900%"><button type="button" data-seed="1" aria-label="Magnify click 2 in all three images" aria-pressed="false">2</button></span><span class="pin" style="left:68.400%;top:95.800%"><button type="button" data-seed="2" aria-label="Magnify click 3 in all three images" aria-pressed="false">3</button></span></div></div>
+          <div class="metrics"><span class="protocol">Per Type</span><span class="aji"><b>0.451</b> AJI</span></div>
+        </figure></div><div class="zoom-strip js" id="he-focus" hidden><span role="status"></span><button>Show Full Field</button></div><div class="progress js" id="he-progress" hidden><span class="progress-label"></span><input type="range" min="0" aria-label="Recorded CoP prediction step"><button>Show Final Result</button></div>
+      <div class="annotation">
+        <div class="key"><span class="js"><i class="dot"></i>User Click · Select a Number to Zoom</span><span class="js"><i class="diamond"></i>CoP Prompt During Replay</span><noscript><span><i class="dot"></i>User Click</span></noscript></div>
+        <span>CoNSeP test_2 · H&amp;E · 245 Annotated Cells</span>
+      </div>
+      <div class="budget">
+        <div>
+          <h3>How Many Clicks Does SAM3 Need?</h3>
+          <p>Three clicks give SAM3 three masks. CoP adds <b>205 automatic prompts</b> and returns <b>191 masks</b> from those same clicks. With <a href="static/ACCV2026_CoP_Oral_Public.pdf#page=4">all 245 clicks</a>, SAM3 returns 196 masks.</p>
+          <p>SAM3 first reaches CoP's score at the <b class="keep">212-click</b> checkpoint in this recording (AJI was measured every 4 clicks). CoP retains <b>90.4%</b> of the AJI from clicking every cell.</p>
+          <p class="note">The Aggregated Jaccard Index (AJI) measures how well individual masks match the annotations. Higher is better.</p>
+          <p class="overall"><a href="#results">97.6% Fewer User Clicks Across 11 Benchmarks</a></p>
+        </div>
+        <div class="budget-data">
+          <div class="chart-heading"><strong>AJI vs. User Clicks</strong><output id="chart-score" for="user-range">SAM3 · 245 clicks · 0.499 AJI</output></div>
+          <div class="js chart-ui">
+            <svg id="curve" role="img" aria-label="SAM3 AJI by click count. The horizontal line shows CoP's score from three clicks."></svg>
+            <input id="user-range" type="range" min="0" max="62" value="62" aria-label="Change the number of user clicks on the first SAM3 image">
+            <div class="presets"><button data-jump="3">3 · Same Clicks</button><button data-jump="212">212 · First Match</button><button data-jump="245" aria-pressed="true">245 · All Cells</button></div>
+          </div>
+          <noscript><p>SAM3 scores 0.009 with 3 clicks. CoP scores 0.451 with the same 3 clicks.</p></noscript>
+        </div>
+      </div>
+      <p class="note scope">This demo replays <a href="https://github.com/shjo-april/Chain-of-Prompts#-reproducing-the-hero-gif">recorded predictions</a>.<span class="js"> The slider changes the <span class="keep">per-cell</span> result at measured SAM3 checkpoints. Replay reveals final masks in prompt order. Its speed does not measure inference time.</span></p>
     </div>
-</section>
+  </section>
 
-<!-- ===== Abstract ===== -->
-<section class="section section-tint" id="abstract">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">1</span>Abstract</h2>
-        <div class="abstract-content" data-animate>
-            <p>
-                Cell instance segmentation models trained on cell-specific datasets suffer severe performance drops on out-of-distribution cell types,
-                while interactive foundation models overcome this through per-instance prompting at a cost that is prohibitively expensive
-                for histopathology images containing hundreds to thousands of densely packed instances.
-            </p>
-            <p>
-                We introduce <em>Group Prompting</em>, a new paradigm that shifts interactive segmentation from per-instance <em>O(N)</em>
-                to per-type <em>O(T)</em>, where a single click per cell type suffices to segment all instances of that type.
-                Our key observation is that the frozen image encoder of the Segment Anything Model (SAM) already clusters same-type cells
-                in its feature space before any prompt is given. Exploiting this property, we propose <strong>Chain-of-Prompts (CoP)</strong>,
-                a training-free framework that recursively expands a single user click by (1) identifying reliable same-type locations through
-                non-parametric gating of multi-scale encoder features, and (2) selecting the most spatially distant reliable point as the next
-                prompt to maximize coverage.
-            </p>
-            <p>
-                Across <strong>eleven benchmarks</strong> in three regimes, CoP retains over <strong>90%</strong> of per-instance performance without any
-                additional training and consistently surpasses fully-supervised baselines: over <strong>90%</strong> with one click per cell type on
-                H&amp;E cell-type-annotated data (CoNIC, CoNSeP, PanNuke), <strong>98&ndash;99%</strong> with one click per image on H&amp;E homogeneous data
-                (MoNuSeg, TNBC, CryoNuSeg, CPM-17), and over <strong>95%</strong> under a staining-modality shift on non-H&amp;E microscopy
-                (CellBinDB, Cellpose, Kromp, LIVECell).
-            </p>
+  <section class="wrap chapter" id="method">
+    <div class="heading"><h2>How One Click Finds More Cells</h2><a href="static/figures/method_overview.png">Full Method Figure</a></div>
+    <p class="lead">The frozen image encoder runs once. Each click gives CoP an example of the cell type to find. CoP then repeats two operations, <b>finding reliable matches</b> and <b>choosing where to search next</b>. All model weights stay frozen.</p>
+    <div class="method">
+      <article>
+        <h3>Which Points Look Like the Clicked Cell?</h3>
+        <p><b>Hierarchical Similarity Gating (HSG)</b> combines fine features that locate cells with coarse features that distinguish their types.</p>
+        <div class="triptych">
+          <figure><img src="static/figures/fine.webp" width="440" height="440" loading="lazy" alt="Sharp local responses in the high-resolution similarity map"><figcaption>Fine Detail</figcaption></figure>
+          <figure><img src="static/figures/coarse.webp" width="440" height="440" loading="lazy" alt="Broader patches in the low-resolution similarity map"><figcaption>Cell-Type Cues</figcaption></figure>
+          <figure><img src="static/figures/gated.webp" width="440" height="440" loading="lazy" alt="A sparse set of bright responses remains after gating"><figcaption>Gated Matches</figcaption></figure>
         </div>
+        <p>CoP multiplies the two similarity maps and keeps responses above the mean plus one standard deviation. Each connected region contributes a candidate point at its <span class="keep">similarity-weighted</span> center.</p>
+      </article>
+      <article>
+        <h3>Where Should the Next Prompt Go?</h3>
+        <p><b>Farthest Prompt Recursion (FPR)</b> selects the candidate farthest from its nearest previous prompt, then searches again from that point.</p>
+        <div class="triptych">
+          <figure><img src="static/figures/start.webp" width="440" height="440" loading="lazy" alt="A blue star at lower left and the next green diamond near the top right"><figcaption>First Search</figcaption></figure>
+          <figure><img src="static/figures/repeat.webp" width="440" height="440" loading="lazy" alt="Green points extend into the upper right of the tissue"><figcaption>Next Search</figcaption></figure>
+          <figure><img src="static/figures/finish.webp" width="440" height="440" loading="lazy" alt="Additional points now cover the upper region and right edge"><figcaption>After Recursion</figcaption></figure>
+        </div>
+        <p>The star marks the user's click. Diamonds mark new prompts. The search stops when no new points appear or the step limit is reached. The model's decoder turns each point into a mask.</p>
+      </article>
     </div>
-</section>
-
-<!-- ===== Key Contributions ===== -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">2</span>Contributions</h2>
-        <div class="contributions-grid">
-            <div class="contrib-card" data-animate data-delay="0">
-                <div class="contrib-number">PARADIGM</div>
-                <h3>Group Prompting</h3>
-                <p>Shifts interactive segmentation from per-instance <em>O(N)</em> to per-type <em>O(T)</em> interaction, reducing annotation cost from the number of cells to the number of cell types while remaining robust to out-of-distribution types without cell-specific training.</p>
-            </div>
-            <div class="contrib-card" data-animate data-delay="100">
-                <div class="contrib-number">METHOD</div>
-                <h3>Chain-of-Prompts</h3>
-                <p>A training-free framework that recursively expands prompt coverage by combining <em>Hierarchical Similarity Gating</em> (HSG) and <em>Farthest Prompt Recursion</em> (FPR), maintaining precision <strong>&geq; 96%</strong> at every iteration.</p>
-            </div>
-            <div class="contrib-card" data-animate data-delay="200">
-                <div class="contrib-number">RESULTS</div>
-                <h3>Generalization on 11 Benchmarks</h3>
-                <p>Retains over <strong>90%</strong> of per-instance performance on H&amp;E cell-type-annotated data, <strong>98&ndash;99%</strong> on H&amp;E homogeneous data, and over <strong>95%</strong> under a staining-modality shift on non-H&amp;E microscopy, outperforming fully-supervised methods that require complete mask annotations.</p>
-            </div>
-        </div>
+    <figure class="umap"><figcaption>Why Can a Click Represent a Cell Type?</figcaption><p>Before a user clicks, <span class="keep">same-type</span> cells already cluster in SAM's <span class="keep">low-resolution</span> features. The colors below identify annotated cell types in the same tissue image.</p>
+      <a href="static/figures/umap.png"><img loading="lazy" src="static/figures/umap.png" width="2400" height="599" alt="UMAP of cell features. The three colors overlap at high resolution and form distinct clusters at low resolution."></a>
+      <div class="under"><span>High Resolution&nbsp;· Mixed Types</span><span>Low Resolution&nbsp;· Distinct Groups</span></div>
+    </figure>
+    <div class="ablate">
+      <article>
+        <h3>One Scale vs. Two Scales</h3>
+        <p>Combining both scales raises AJI from the stronger <span class="keep">single-scale</span> score of <b>0.545 to 0.731</b>.</p>
+        <table><caption class="sr">Feature Scales &amp; Threshold</caption><thead><tr><th>Feature Scales &amp; Threshold</th><th>AJI ↑</th></tr></thead><tbody><tr><th>Low Resolution Only</th><td><div style="--level:41.9%">0.419</div></td></tr><tr><th>High Resolution Only</th><td><div style="--level:54.5%">0.545</div></td></tr><tr><th>Both · Mean Only</th><td><div style="--level:64.1%">0.641</div></td></tr><tr class="win"><th>Both · Mean + Std. Dev.</th><td><div style="--level:73.1%">0.731</div></td></tr></tbody></table>
+      </article>
+      <article>
+        <h3>One Search vs. Recursion</h3>
+        <p>Recursion raises AJI from <b>0.482 to 0.731</b>. Selecting the farthest point also beats the closest and midpoint rules.</p>
+        <table><caption class="sr">Prompt Selection</caption><thead><tr><th>Prompt Selection</th><th>AJI ↑</th></tr></thead><tbody><tr><th>No Recursion</th><td><div style="--level:48.2%">0.482</div></td></tr><tr><th>Closest</th><td><div style="--level:61.2%">0.612</div></td></tr><tr><th>Midpoint</th><td><div style="--level:65.8%">0.658</div></td></tr><tr class="win"><th>Farthest</th><td><div style="--level:73.1%">0.731</div></td></tr></tbody></table>
+      </article>
     </div>
-</section>
+    <p class="note">CoNIC · Frozen SAM3 · Paper Table 4 &amp; Section 4.3. Both tests report AJI. Each changes one part of CoP while keeping the other fixed.</p>
+  </section>
 
-<!-- ===== Method Overview ===== -->
-<section class="section section-tint" id="method">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">3</span>Method</h2>
-
-        <div class="figure-block" data-animate>
-            <div class="figure-frame">
-                <img src="static/images/method_overview.png" alt="CoP Method Overview">
-            </div>
-            <p class="figure-caption">
-                <strong>Two Steps, Zero Training: Identify Reliable Cells, Then Expand.</strong>
-                A frozen SAM encoder extracts high- and low-resolution feature maps once per image.
-                HSG turns each user click into a reliable point set via hierarchical similarity gating + connected-component labeling.
-                FPR then iteratively re-prompts the farthest uncovered point until no new cells appear, decoding the converged set into instance masks.
-            </p>
-        </div>
-
-        <!-- Method Steps -->
-        <div class="method-steps">
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Hierarchical Similarity Gating (HSG)</h3>
-                    <p>A single feature scale cannot achieve spatial precision and type selectivity simultaneously. HSG element-wise gates SAM's high-resolution and low-resolution features so the product suppresses tissue-level false activations of <em>F<sub>h</sub></em> while preserving its sharp localization, then non-parametrically thresholds at &mu;+&sigma; and applies connected-component labeling to extract reliable point centroids.</p>
-                </div>
-            </div>
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.22 4.22l4.24 4.24m7.08 7.08l4.24 4.24M1 12h6m10 0h6M4.22 19.78l4.24-4.24m7.08-7.08l4.24-4.24"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Farthest Prompt Recursion (FPR)</h3>
-                    <p>Feature similarity decays across distant tissue regions, so a single prompt under-covers far-away cells. FPR selects the reliable point that is farthest (in image coordinates) from all previous prompts, feeds it back into HSG, and merges newly discovered points into the reliable set. The cycle repeats until convergence, ensuring whole-image coverage without feature drift.</p>
-                </div>
-            </div>
-            <div class="method-step" data-animate>
-                <div class="step-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                </div>
-                <div class="step-content">
-                    <h3>Training-Free Mask Decoding</h3>
-                    <p>Each point in the converged reliable set is decoded into an instance mask via SAM's frozen decoder; overlapping predictions are resolved by non-maximum suppression at IoU&nbsp;&gt;&nbsp;0.5. The entire pipeline operates in feature space without any backpropagation or task-specific training.</p>
-                </div>
-            </div>
-        </div>
+  <section class="wash" id="livecell">
+    <div class="wrap chapter">
+      <div class="heading">
+        <div><h2>One Click in a <span class="keep">Phase-Contrast</span> Image</h2>
+          <p>LIVECell has no cell-type labels. A <b>single click per image</b> starts the search, even without an H&amp;E stain.</p></div>
+        <div class="tools js"><button data-toggle="live" aria-pressed="false">Show Input</button><button class="action" data-replay="live">Replay CoP</button></div>
+      </div>
+      <div class="fields live" id="live-fields" style="--ratio:704/520"><figure class="field sam">
+          <figcaption><span>SAM3</span><strong class="clicks">87 clicks</strong></figcaption>
+          <div class="photo"><img alt="LIVECell SKOV3 phase-contrast field" src="static/runs/live.webp" width="704" height="520" loading="lazy">
+          <canvas width="704" height="520" aria-label="SAM3 segmentation from 87 clicks"></canvas><noscript><img class="fallback" src="static/runs/live-sam.webp" alt="Final SAM3 masks"></noscript><div class="marks"><span class="pin" style="left:49.858%;top:59.423%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span></div></div>
+          <div class="metrics"><span class="protocol">Per Cell</span><span class="aji"><b>0.748</b> AJI</span></div>
+        </figure><figure class="field seed">
+          <figcaption><span>SAM3</span><strong class="clicks">1 click</strong></figcaption>
+          <div class="photo"><img alt="LIVECell SKOV3 phase-contrast field" src="static/runs/live.webp" width="704" height="520" loading="lazy">
+          <canvas width="704" height="520" aria-label="SAM3 segmentation from 1 click"></canvas><div class="marks"><span class="pin" style="left:49.858%;top:59.423%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span></div></div>
+          <div class="metrics"><span class="protocol">Initial Clicks Only</span><span class="aji"><b>0.004</b> AJI</span></div>
+        </figure><figure class="field cop">
+          <figcaption><span>SAM3 + CoP</span><strong class="clicks">1 click</strong></figcaption>
+          <div class="photo"><img alt="LIVECell SKOV3 phase-contrast field" src="static/runs/live.webp" width="704" height="520" loading="lazy">
+          <canvas width="704" height="520" aria-label="SAM3 + CoP segmentation from 1 click"></canvas><noscript><img class="fallback" src="static/runs/live-cop.webp" alt="Final SAM3 + CoP masks"></noscript><div class="marks"><span class="pin" style="left:49.858%;top:59.423%"><button type="button" data-seed="0" aria-label="Magnify click 1 in all three images" aria-pressed="false">1</button></span></div></div>
+          <div class="metrics"><span class="protocol">Per Image</span><span class="aji"><b>0.699</b> AJI</span></div>
+        </figure></div><div class="zoom-strip js" id="live-focus" hidden><span role="status"></span><button>Show Full Field</button></div><div class="progress js" id="live-progress" hidden><span class="progress-label"></span><input type="range" min="0" aria-label="Recorded CoP prediction step"><button>Show Final Result</button></div>
+      <div class="annotation"><strong>LIVECell · SKOV3 · 87 Annotated Cells</strong><span>Seed 3 · Recorded Run</span></div>
+      <p class="note">SAM3 first reaches the one-click CoP score at 82 clicks. Across ten starting points, CoP scores range from 0.441 to 0.717 AJI on this image.</p>
     </div>
-</section>
+  </section>
+  <section class="wrap chapter" id="results">
+    <div class="heading"><h2>Model-Agnostic Prompting <span class="keep">with µSAM &amp; SAM3</span></h2><a href="https://openaccess.thecvf.com/content/ACCV2026/papers/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.pdf#page=9">Paper Tables 1-3</a></div>
+    <article class="evidence" id="all-benchmarks" aria-labelledby="backbones">
+      <div class="result-summary">
+        <h3 class="stat" id="backbones"><strong>97.6%</strong> fewer user clicks</h3>
+        <p>We applied the same CoP strategy to both models without retraining. Across 11 benchmarks (9,702 images), mean clicks per image fell from <span class="keep">118.1 to 2.78</span>.</p>
+        <p>µSAM retains <b>85.9% to 99.6%</b> of its baseline AJI with CoP, and SAM3 retains <b>91.2% to 99.8%</b>.</p>
+        <p class="note">For both models, CoP uses one click per cell type. Without type labels, it uses one click per image.</p>
+        <figure class="click-plot"><figcaption>Mean Human Clicks per Image · Log Scale</figcaption><svg viewBox="0 0 388 278" role="img" aria-label="Per-cell prompting averages between 24.5 and 626.9 clicks per image. Adding CoP reduces the range to 1 through 3.88 clicks."><line x1="106" y1="24" x2="106" y2="246" stroke="#ccdade"/><text text-anchor="middle" x="106" y="17">1</text><line x1="192" y1="24" x2="192" y2="246" stroke="#ccdade"/><text text-anchor="middle" x="192" y="17">10</text><line x1="278" y1="24" x2="278" y2="246" stroke="#ccdade"/><text text-anchor="middle" x="278" y="17">100</text><line x1="364" y1="24" x2="364" y2="246" stroke="#ccdade"/><text text-anchor="middle" x="364" y="17">1,000</text><text x="0" y="40">CoNIC</text><path d="M156.64 35H283.02" stroke="#98adbb" stroke-width="1.5"/><circle cx="283.02" cy="35" r="4.3" fill="#1c4a94"/><rect x="152.64" y="31" width="8" height="8" fill="#007163"/><text x="0" y="60">CoNSeP</text><path d="M156.45 55H346.56" stroke="#98adbb" stroke-width="1.5"/><circle cx="346.56" cy="55" r="4.3" fill="#1c4a94"/><rect x="152.45" y="51" width="8" height="8" fill="#007163"/><text x="0" y="80">PanNuke</text><path d="M132.81 75H225.47" stroke="#98adbb" stroke-width="1.5"/><circle cx="225.47" cy="75" r="4.3" fill="#1c4a94"/><rect x="128.81" y="71" width="8" height="8" fill="#007163"/><text x="0" y="100">MoNuSeg</text><path d="M106.00 95H336.46" stroke="#98adbb" stroke-width="1.5"/><circle cx="336.46" cy="95" r="4.3" fill="#1c4a94"/><rect x="102.00" y="91" width="8" height="8" fill="#007163"/><text x="0" y="120">TNBC</text><path d="M106.00 115H263.15" stroke="#98adbb" stroke-width="1.5"/><circle cx="263.15" cy="115" r="4.3" fill="#1c4a94"/><rect x="102.00" y="111" width="8" height="8" fill="#007163"/><text x="0" y="140">CryoNuSeg</text><path d="M106.00 135H311.07" stroke="#98adbb" stroke-width="1.5"/><circle cx="311.07" cy="135" r="4.3" fill="#1c4a94"/><rect x="102.00" y="131" width="8" height="8" fill="#007163"/><text x="0" y="160">CPM-17</text><path d="M106.00 155H284.47" stroke="#98adbb" stroke-width="1.5"/><circle cx="284.47" cy="155" r="4.3" fill="#1c4a94"/><rect x="102.00" y="151" width="8" height="8" fill="#007163"/><text x="0" y="180">CellBinDB</text><path d="M106.00 175H269.90" stroke="#98adbb" stroke-width="1.5"/><circle cx="269.90" cy="175" r="4.3" fill="#1c4a94"/><rect x="102.00" y="171" width="8" height="8" fill="#007163"/><text x="0" y="200">Cellpose</text><path d="M106.00 195H280.14" stroke="#98adbb" stroke-width="1.5"/><circle cx="280.14" cy="195" r="4.3" fill="#1c4a94"/><rect x="102.00" y="191" width="8" height="8" fill="#007163"/><text x="0" y="220">Kromp</text><path d="M106.00 215H289.89" stroke="#98adbb" stroke-width="1.5"/><circle cx="289.89" cy="215" r="4.3" fill="#1c4a94"/><rect x="102.00" y="211" width="8" height="8" fill="#007163"/><text x="0" y="240">LIVECell</text><path d="M106.00 235H318.73" stroke="#98adbb" stroke-width="1.5"/><circle cx="318.73" cy="235" r="4.3" fill="#1c4a94"/><rect x="102.00" y="231" width="8" height="8" fill="#007163"/><circle cx="101" cy="265" r="4.3" fill="#1c4a94"/><text x="112" y="270">Per Cell</text><rect x="204" y="261" width="8" height="8" fill="#007163"/><text x="218" y="270">+ CoP</text></svg></figure>
+      </div>
+      <div class="bench-space">
+        <table id="bench" class="efficiency" aria-describedby="bench-note">
+          <caption>Baseline → + CoP · Mean Human Clicks per Image &amp; AJI</caption>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Click <span>Reduction</span></th><th scope="col">µSAM <span>AJI Retained</span></th><th scope="col">SAM3 <span>AJI Retained</span></th></tr></thead><tbody><tr class="band"><th colspan="4" scope="rowgroup">H&amp;E · One Click per Type</th></tr><tr><th scope="row">CoNIC</th><td class="click-reduction"><span class="change"><span>114.4</span><span class="direction">→</span><span>3.88</span></span><span class="rate">96.6%</span></td><td class="aji-retained"><span class="change"><span>0.759</span><span class="direction">→</span><span>0.652</span></span><span class="rate">85.9%</span></td><td class="aji-retained"><span class="change"><span>0.801</span><span class="direction">→</span><span>0.731</span></span><span class="rate">91.3%</span></td></tr><tr><th scope="row">CoNSeP</th><td class="click-reduction"><span class="change"><span>626.9</span><span class="direction">→</span><span>3.86</span></span><span class="rate">99.4%</span></td><td class="aji-retained"><span class="change"><span>0.785</span><span class="direction">→</span><span>0.712</span></span><span class="rate">90.7%</span></td><td class="aji-retained"><span class="change"><span>0.716</span><span class="direction">→</span><span>0.653</span></span><span class="rate">91.2%</span></td></tr><tr><th scope="row">PanNuke</th><td class="click-reduction"><span class="change"><span>24.5</span><span class="direction">→</span><span>2.05</span></span><span class="rate">91.6%</span></td><td class="aji-retained"><span class="change"><span>0.789</span><span class="direction">→</span><span>0.734</span></span><span class="rate">93.0%</span></td><td class="aji-retained"><span class="change"><span>0.830</span><span class="direction">→</span><span>0.782</span></span><span class="rate">94.2%</span></td></tr></tbody><tbody><tr class="band"><th colspan="4" scope="rowgroup">H&amp;E · One Click per Image</th></tr><tr><th scope="row">MoNuSeg</th><td class="click-reduction"><span class="change"><span>478.4</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.8%</span></td><td class="aji-retained"><span class="change"><span>0.837</span><span class="direction">→</span><span>0.834</span></span><span class="rate">99.6%</span></td><td class="aji-retained"><span class="change"><span>0.802</span><span class="direction">→</span><span>0.795</span></span><span class="rate">99.1%</span></td></tr><tr><th scope="row">TNBC</th><td class="click-reduction"><span class="change"><span>67.2</span><span class="direction">→</span><span>1.0</span></span><span class="rate">98.5%</span></td><td class="aji-retained"><span class="change"><span>0.866</span><span class="direction">→</span><span>0.862</span></span><span class="rate">99.5%</span></td><td class="aji-retained"><span class="change"><span>0.860</span><span class="direction">→</span><span>0.858</span></span><span class="rate">99.8%</span></td></tr><tr><th scope="row">CryoNuSeg</th><td class="click-reduction"><span class="change"><span>242.4</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.6%</span></td><td class="aji-retained"><span class="change"><span>0.795</span><span class="direction">→</span><span>0.790</span></span><span class="rate">99.4%</span></td><td class="aji-retained"><span class="change"><span>0.786</span><span class="direction">→</span><span>0.773</span></span><span class="rate">98.3%</span></td></tr><tr><th scope="row">CPM-17</th><td class="click-reduction"><span class="change"><span>118.9</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.2%</span></td><td class="aji-retained"><span class="change"><span>0.850</span><span class="direction">→</span><span>0.840</span></span><span class="rate">98.8%</span></td><td class="aji-retained"><span class="change"><span>0.851</span><span class="direction">→</span><span>0.846</span></span><span class="rate">99.4%</span></td></tr></tbody><tbody><tr class="band"><th colspan="4" scope="rowgroup">Non-H&amp;E · One Click per Image</th></tr><tr><th scope="row">CellBinDB</th><td class="click-reduction"><span class="change"><span>80.5</span><span class="direction">→</span><span>1.0</span></span><span class="rate">98.8%</span></td><td class="aji-retained"><span class="change"><span>0.770</span><span class="direction">→</span><span>0.758</span></span><span class="rate">98.4%</span></td><td class="aji-retained"><span class="change"><span>0.831</span><span class="direction">→</span><span>0.817</span></span><span class="rate">98.3%</span></td></tr><tr><th scope="row">Cellpose</th><td class="click-reduction"><span class="change"><span>105.9</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.1%</span></td><td class="aji-retained"><span class="change"><span>0.653</span><span class="direction">→</span><span>0.628</span></span><span class="rate">96.2%</span></td><td class="aji-retained"><span class="change"><span>0.819</span><span class="direction">→</span><span>0.800</span></span><span class="rate">97.7%</span></td></tr><tr><th scope="row">Kromp</th><td class="click-reduction"><span class="change"><span>137.5</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.3%</span></td><td class="aji-retained"><span class="change"><span>0.855</span><span class="direction">→</span><span>0.837</span></span><span class="rate">97.9%</span></td><td class="aji-retained"><span class="change"><span>0.888</span><span class="direction">→</span><span>0.880</span></span><span class="rate">99.1%</span></td></tr><tr><th scope="row">LIVECell</th><td class="click-reduction"><span class="change"><span>297.6</span><span class="direction">→</span><span>1.0</span></span><span class="rate">99.7%</span></td><td class="aji-retained"><span class="change"><span>0.570</span><span class="direction">→</span><span>0.546</span></span><span class="rate">95.8%</span></td><td class="aji-retained"><span class="change"><span>0.704</span><span class="direction">→</span><span>0.671</span></span><span class="rate">95.3%</span></td></tr></tbody>
+        </table>
+        <p class="note" id="bench-note">Each model's baseline uses one click per cell. AJI retained is the score with CoP divided by that baseline score. Human click counts exclude automatic prompts (Supplementary Table S1).</p>
+      </div>
+    </article>
+    <article id="paper-example">
+      <div class="heading"><h3>What Did the Paper Measure on the Same Image?</h3><a href="https://openaccess.thecvf.com/content/ACCV2026/papers/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.pdf#page=3">Paper Figure 2</a></div>
+      <p>Both runs use <b>3 instead of 245 clicks</b> on one CoNSeP image, a <b>98.8% reduction</b>. The paper and the recorded demo use different runs. The table above reports dataset averages.</p>
+      <a href="static/figures/figure2.webp"><img loading="lazy" src="static/figures/figure2.webp" width="2312" height="630" alt="Figure 2. Manual prompting fills the image one cell at a time. Group prompting reaches 0.589 AJI after three clicks."></a>
+      <table id="source-scores"><caption class="sr">Two Runs on CoNSeP test_2</caption><thead><tr><th>CoNSeP test_2</th><th>SAM3 <br>245 Clicks</th><th>SAM3 + CoP <br>3 Clicks</th><th>AJI Retained</th></tr></thead>
+        <tbody><tr><th>Paper · Figure 2</th><td>0.627</td><td>0.589</td><td class="good">93.9%</td></tr>
+        <tr><th><a href="#demo">Recorded Demo</a></th><td>0.499</td><td>0.451</td><td class="good">90.4%</td></tr></tbody>
+      </table>
+    </article>
+    <article class="evidence" id="transfer">
+      <div>
+        <h3>How Does Staining Affect Transfer?</h3>
+        <p>On unstained LIVECell images, the <span class="keep">H&amp;E-trained</span> CellViT scores <b>0.041</b>. <span class="keep">SAM3 + CoP</span> scores <b>0.671</b> from one click per image.</p>
+        <p class="note">CellViT and Cellpose3 use supervised training. Both CoP models use the same mean number of human clicks per image. See <a href="#all-benchmarks">click reduction &amp; AJI retained</a> for each baseline.</p>
+        <figure class="mini-comparison"><figcaption>Non-H&amp;E · Same Region in Each Box</figcaption>
+          <div><svg viewBox="157 653 148 148" role="img" aria-label="Annotated cells"><image href="static/figures/qualitative.webp" width="920" height="958"/><rect x="245" y="746" width="50" height="50" rx="7" fill="none" stroke="#143a73" stroke-width="2.6" stroke-dasharray="8 5"/></svg>Ground Truth</div>
+          <div><svg viewBox="309 653 148 148" role="img" aria-label="CellViT misses cells in the highlighted area"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg>CellViT</div>
+          <div><svg viewBox="765 653 148 148" role="img" aria-label="SAM3 with CoP segments cells in the highlighted area"><image href="static/figures/qualitative.webp" width="920" height="958"/><rect x="853" y="746" width="50" height="50" rx="7" fill="none" stroke="#00694e" stroke-width="2.6" stroke-dasharray="8 5"/></svg>SAM3 + CoP</div>
+        </figure>
+      </div>
+      <div>
+        <table class="wide" id="models"><caption>AJI ↑ · Supervised Models &amp; Interactive Segmentation</caption>
+          <thead><tr><th rowspan="2" scope="col">Dataset</th><th scope="colgroup" colspan="2">Supervised AJI</th><th scope="colgroup" colspan="3">+ CoP</th></tr>
+          <tr><th>CellViT</th><th>Cellpose3</th><th>Clicks</th><th>µSAM AJI</th><th>SAM3 AJI</th></tr></thead><tbody><tr class="band"><th colspan="6" scope="rowgroup">H&amp;E · One Click per Type</th></tr><tr><th scope="row">CoNIC</th><td>0.371</td><td>0.173</td><td>3.88</td><td class="good">0.652</td><td class="good">0.731</td></tr><tr><th scope="row">CoNSeP</th><td>0.495</td><td>0.158</td><td>3.86</td><td class="good">0.712</td><td class="good">0.653</td></tr><tr><th scope="row">PanNuke</th><td>0.660</td><td>0.243</td><td>2.05</td><td class="good">0.734</td><td class="good">0.782</td></tr></tbody><tbody><tr class="band"><th colspan="6" scope="rowgroup">H&amp;E · One Click per Image</th></tr><tr><th scope="row">MoNuSeg</th><td>0.676</td><td>0.316</td><td>1.0</td><td class="good">0.834</td><td class="good">0.795</td></tr><tr><th scope="row">TNBC</th><td>0.669</td><td>0.224</td><td>1.0</td><td class="good">0.862</td><td class="good">0.858</td></tr><tr><th scope="row">CryoNuSeg</th><td>0.492</td><td>0.140</td><td>1.0</td><td class="good">0.790</td><td class="good">0.773</td></tr><tr><th scope="row">CPM-17</th><td>0.703</td><td>0.326</td><td>1.0</td><td class="good">0.840</td><td class="good">0.846</td></tr></tbody><tbody><tr class="band"><th colspan="6" scope="rowgroup">Non-H&amp;E · One Click per Image</th></tr><tr><th scope="row">CellBinDB</th><td>0.002</td><td>0.619</td><td>1.0</td><td class="good">0.758</td><td class="good">0.817</td></tr><tr><th scope="row">Cellpose</th><td>0.012</td><td>0.657</td><td>1.0</td><td>0.628</td><td class="good">0.800</td></tr><tr><th scope="row">Kromp</th><td>0.005</td><td>0.769</td><td>1.0</td><td class="good">0.837</td><td class="good">0.880</td></tr><tr><th scope="row">LIVECell</th><td>0.041</td><td>0.628</td><td>1.0</td><td>0.546</td><td class="good">0.671</td></tr></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="evidence" id="encoders">
+      <div>
+        <h3>Which Frozen Features Help?</h3>
+        <p>We swap only the encoder used to propagate prompts. SAM3 still decodes every mask. The <b>0.5B SAM3 encoder</b> achieves the highest AJI in this test.</p>
+      </div>
+      <div>
+        <table><caption>CoNIC · Frozen Propagation Encoder · Paper Table 5</caption>
+          <thead><tr><th>Encoder</th><th>Pretraining</th><th>Parameters</th><th>AJI ↑</th></tr></thead>
+          <tbody>
+            <tr><th><span class="keep">EVA-02-CLIP-E</span></th><td>Image-Text Alignment</td><td>5B</td><td>0.328</td></tr>
+            <tr><th>DINOv3</th><td>Self-Supervised Learning</td><td>7B</td><td>0.335</td></tr>
+            <tr><th>SDXL</th><td>Text-to-Image Generation</td><td>3B</td><td>0.435</td></tr>
+            <tr class="win"><th>SAM3</th><td>Interactive Segmentation</td><td>0.5B</td><td>0.731</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
 
-<!-- ===== Results ===== -->
-<section class="section" id="results">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">4</span>Results</h2>
-
-        <!-- Highlight Numbers -->
-        <div class="results-highlights" data-animate>
-            <div class="highlight-card">
-                <div class="highlight-value">93.9%</div>
-                <div class="highlight-metric">of Upper Bound</div>
-                <div class="highlight-desc">vs. per-instance SAM3 on CoNSeP</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">81.7&times;</div>
-                <div class="highlight-metric">Fewer Prompts</div>
-                <div class="highlight-desc">245 clicks &rarr; 3 clicks with group prompting</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">42.5&times;</div>
-                <div class="highlight-metric">Avg Fewer Prompts</div>
-                <div class="highlight-desc">97.6% fewer clicks across 11 benchmarks</div>
-            </div>
-            <div class="highlight-card">
-                <div class="highlight-value">&gt;90%</div>
-                <div class="highlight-metric">Retention</div>
-                <div class="highlight-desc">on all 11 benchmarks, fully training-free</div>
-            </div>
-        </div>
-
-        <!-- Main Tables -->
-        <div class="figure-block" data-animate>
-            <h3>One Click per Type Beats Fully-Supervised Models</h3>
-            <div class="figure-frame">
-                <img src="static/images/table_typed.png" alt="Table 1: quantitative comparison on H&amp;E cell-type-annotated benchmarks">
-            </div>
-            <p class="figure-caption">
-                <strong>H&amp;E Cell-Type-Annotated Benchmarks (CoNIC, CoNSeP, PanNuke).</strong>
-                Prompt types: &Tau; text, &Vscr; visual, &#10007; unsupervised, &Mscr; mask supervision, &Pscr;<sub>N</sub> per-instance points, &Pscr;<sub>T</sub> per-type points.
-                With only one click per cell type, CoP retains <strong>&geq; 90%</strong> of per-instance performance on every benchmark
-                (<em>e.g.</em>, 0.731 vs. 0.801 AJI on CoNIC) and outperforms every fully-supervised and open-vocabulary baseline.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>98&ndash;99% Retention from a Single Click</h3>
-            <div class="figure-frame">
-                <img src="static/images/table_he_untyped.png" alt="Table 2: quantitative results on H&amp;E untyped benchmarks">
-            </div>
-            <p class="figure-caption">
-                <strong>H&amp;E Homogeneous Benchmarks (MoNuSeg, TNBC, CryoNuSeg, CPM-17).</strong>
-                When cells within an image share similar morphology they act as a single type, so one click per image propagates to the whole field:
-                CoP retains <strong>98&ndash;99%</strong> of the per-instance upper bound for both &mu;SAM and SAM3.
-            </p>
-        </div>
-
-        <div class="figure-block" data-animate>
-            <h3>Robust Under a Staining-Modality Shift</h3>
-            <div class="figure-frame">
-                <img src="static/images/table_non-he_untyped.png" alt="Table 3: quantitative results on non-H&amp;E untyped benchmarks">
-            </div>
-            <p class="figure-caption">
-                <strong>Non-H&amp;E Microscopy Benchmarks (CellBinDB, Cellpose, Kromp, LIVECell).</strong>
-                H&amp;E-trained supervised models collapse under the modality shift (CellViT drops to <strong>0.002</strong> AJI on CellBinDB),
-                while CoP, reading only the frozen encoder's features, preserves <strong>&gt; 95%</strong> of the per-instance upper bound on all four benchmarks.
-            </p>
-        </div>
-
-        <!-- Qualitative -->
-        <div class="figure-block" data-animate>
-            <h3>CoP Recovers Cells That Supervised Models Miss</h3>
-            <div class="figure-frame">
-                <img src="static/images/qualitative.png" alt="Qualitative comparison on CoNIC">
-            </div>
-            <p class="figure-caption">
-                <strong>Qualitative comparison.</strong>
-                Fully-supervised baselines miss cell populations outside their training distribution and collapse to near-empty masks under a
-                staining-modality change (red dashed boxes), while CoP recovers the missing instances from one click per type, or per image when types are unlabeled.
-            </p>
-        </div>
-
-        <!-- UMAP -->
-        <div class="figure-block" data-animate>
-            <h3>Why It Works: SAM Already Clusters Same-Type Cells</h3>
-            <div class="figure-frame">
-                <img src="static/images/umap.png" alt="UMAP of SAM features">
-            </div>
-            <p class="figure-caption">
-                <strong>UMAP of SAM's frozen encoder features at GT cell centroids (CoNSeP/test_2).</strong>
-                (a) <em>F<sub>h</sub></em> mixes cell types; (b) <em>F<sub>l</sub></em> groups same-type cells without any training.
-                This structure comes from SAM's prompt&ndash;mask pretraining, not encoder scale: swapping in DINOv3, EVA-CLIP, or SDXL features
-                drops CoP to <strong>&le; 0.435</strong> AJI on CoNIC (vs. <strong>0.731</strong> with SAM3).
-            </p>
-        </div>
+  <section class="wash" id="examples">
+    <div class="wrap chapter">
+      <div class="heading"><h2>Where Do Models Miss Cells?</h2><a href="static/figures/qualitative.webp">All Six Examples</a></div>
+      <p class="lead">Compare the <b class="red">red boxes</b> with the annotations in the same row. The last two images in each example show <span class="keep">per-cell</span> SAM3 and group prompting on the same field.</p>
+      <figure class="comparison"><figcaption>H&amp;E Tissue</figcaption><div><svg viewBox="4 196 148 148" role="img" aria-label="Input"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>Input</span></div><div><svg viewBox="157 196 148 148" role="img" aria-label="Ground Truth"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>Ground Truth</span></div><div><svg viewBox="309 196 148 148" role="img" aria-label="CellViT"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>CellViT</span></div><div><svg viewBox="461 196 148 148" role="img" aria-label="CA-SAM2"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>CA-SAM2</span></div><div><svg viewBox="613 196 148 148" role="img" aria-label="SAM3"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>SAM3</span></div><div><svg viewBox="765 196 148 148" role="img" aria-label="SAM3 + CoP"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>SAM3 + CoP</span></div></figure><figure class="comparison"><figcaption>Non-H&amp;E Microscopy</figcaption><div><svg viewBox="4 500 148 148" role="img" aria-label="Input"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>Input</span></div><div><svg viewBox="157 500 148 148" role="img" aria-label="Ground Truth"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>Ground Truth</span></div><div><svg viewBox="309 500 148 148" role="img" aria-label="CellViT"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>CellViT</span></div><div><svg viewBox="461 500 148 148" role="img" aria-label="CA-SAM2"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>CA-SAM2</span></div><div><svg viewBox="613 500 148 148" role="img" aria-label="SAM3"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>SAM3</span></div><div><svg viewBox="765 500 148 148" role="img" aria-label="SAM3 + CoP"><image href="static/figures/qualitative.webp" width="920" height="958"/></svg><span>SAM3 + CoP</span></div></figure>
+      <p class="note">Colors distinguish individual cell masks. Red dashed boxes mark regions with missed cells in the original comparison. <a href="static/figures/teaser.png">Seen &amp; Unseen Cell Types</a></p>
     </div>
-</section>
+  </section>
 
-<!-- ===== BibTeX ===== -->
-<section class="section section-tint" id="bibtex">
-    <div class="container">
-        <h2 class="section-title" data-animate><span class="section-number">5</span>Citation</h2>
-        <div class="bibtex-block" data-animate>
-            <div class="bibtex-header">
-                <span>BibTeX</span>
-                <button class="copy-btn" onclick="copyBibtex()">
-                    <i class="fa-regular fa-copy"></i>
-                    <span>Copy</span>
-                </button>
-            </div>
-            <pre class="bibtex-code" id="bibtexCode">@inproceedings{jo2026cop,
-  title     = {One Click per Cell Type Suffices: Training-free Group Interaction for Cell Instance Segmentation},
-  author    = {Jo, Sanghyun and Lee, Seo Jin and Hong, Seohyung and Gang, Yoorim and Kim, Hyeongsub and Seo, Hyungseok and Kim, Kyungsu},
-  booktitle = {Asian Conference on Computer Vision (ACCV)},
-  year      = {2026}
-}</pre>
-        </div>
+  <section class="wrap chapter" id="cost">
+    <h2>Interaction Cost &amp; Limits</h2>
+    <article class="evidence">
+      <div><h3>What Does the Model Still Compute?</h3>
+        <p>On CoNSeP, CoP uses <b>3.86 user clicks</b> per image, yet SAM3 still decodes <b>566.7 prompts</b> on average. Propagation takes additional computation.</p>
+        <p>With the same initial clicks, AJI rises from <b>0.007 to 0.653</b>. The timing excludes the user's clicking time.</p>
+      </div>
+      <div>
+        <table id="timing"><caption>CoNSeP&nbsp;· Per-Image Means&nbsp;· Supplementary Table S5&nbsp;· <a href="static/ACCV2026_CoP_Oral_Public.pdf#page=13">ACCV Slide 13</a></caption>
+          <thead><tr><th>Method</th><th>Human Clicks</th><th>Total Prompts</th><th>Time (s)</th><th>AJI ↑</th></tr></thead>
+          <tbody>
+            <tr><th>SAM3 · 32 × 32 Grid</th><td>0</td><td>1,024</td><td>5.45</td><td>0.209</td></tr>
+            <tr><th>SAM3 · 64 × 64 Grid</th><td>0</td><td>4,096</td><td>20.02</td><td>0.250</td></tr>
+            <tr><th>SAM3 · Per Cell</th><td>626.9</td><td>626.9</td><td>3.57</td><td>0.716</td></tr>
+            <tr><th>SAM3 · Initial Clicks Only</th><td>3.86</td><td>3.86</td><td>0.62</td><td>0.007</td></tr>
+            <tr class="win"><th>SAM3 + CoP</th><td>3.86</td><td>566.7</td><td>7.46</td><td>0.653</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Total prompts include human clicks and automatic prompts. Both grids use SAM3's automatic mask generator. Across at least 10 random starts on CoNSeP, <span class="keep">SAM3 + CoP</span> reaches 0.653 ± 0.004 AJI.</p>
+      </div>
+    </article>
+    <article class="evidence" id="coverage">
+      <div><h3>When Is One Click Too Few?</h3><p>In mixed tissue, a single click often finds just one population. On CoNSeP, clicking one example per type raises AJI from <b>0.175 to 0.653</b>.</p></div>
+      <div><table id="per-type"><caption>SAM3 + CoP&nbsp;· H&amp;E with Type Labels&nbsp;· Supplementary Table S2&nbsp;· <a href="static/ACCV2026_CoP_Oral_Public.pdf#page=15">ACCV Slide 15</a></caption>
+        <thead><tr><th>Starting Points</th><th>CoNIC</th><th>CoNSeP</th><th>PanNuke</th></tr></thead>
+        <tbody>
+          <tr><th>One per Image</th><td>0.209</td><td>0.175</td><td>0.437</td></tr>
+          <tr class="win"><th>One per Type</th><td>0.731</td><td>0.653</td><td>0.782</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article class="evidence" id="recall">
+      <div><h3>Which Cells Are Still Missed?</h3><p>On CoNSeP, precision rises to <b>0.985</b> while recall falls to <b>0.821</b>. A cell that SAM3 cannot segment from the correct point remains beyond CoP's reach.</p></div>
+      <div><table id="detection"><caption>Type-Matched Instances&nbsp;· IoU &gt; 0.5&nbsp;· Supplementary Table S4&nbsp;· <a href="static/ACCV2026_CoP_Oral_Public.pdf#page=14">ACCV Slide 14</a></caption>
+        <thead><tr><th rowspan="2">Dataset</th><th colspan="2">Precision ↑</th><th colspan="2">Recall ↑</th></tr><tr><th>SAM3</th><th>+ CoP</th><th>SAM3</th><th>+ CoP</th></tr></thead>
+        <tbody>
+          <tr><th>CoNIC</th><td>0.961</td><td class="good">0.972</td><td>0.956</td><td>0.868</td></tr>
+          <tr><th>CoNSeP</th><td>0.968</td><td class="good">0.985</td><td>0.918</td><td>0.821</td></tr>
+          <tr><th>PanNuke</th><td>0.949</td><td class="good">0.953</td><td>0.942</td><td>0.908</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+  </section>
+
+  <section class="wrap chapter" id="presentation">
+    <div class="heading">
+      <h2>ACCV 2026 Oral Presentation</h2>
+      <div class="links"><a href="static/ACCV2026_CoP_Oral_Public.pdf">Slides (PDF)</a><a href="static/ACCV2026_CoP_Oral_Public.pptx" download>PowerPoint (PPTX)</a></div>
     </div>
-</section>
-
-<!-- ===== Footer ===== -->
-<footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-left">
-                <span class="footer-logo">Chain-of-Prompts</span>
-                <span class="footer-venue">ACCV 2026 (Oral) &middot; arXiv:2605.29429</span>
-            </div>
-            <div class="footer-right">
-                Template inspired by <a href="https://nerfies.github.io" target="_blank">Nerfies</a> &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
-            </div>
-        </div>
+    <div class="oral-grid">
+      <div><h3>How Far Does One Click Go?</h3>
+        <p>The yellow circle marks the initial click. CoP adds <b>32 automatic prompts</b> in its first round and reaches <b>61</b> by round three. Cyan diamonds mark the new prompts in each round.</p>
+        <p class="note"><a href="static/ACCV2026_CoP_Oral_Public.pdf#page=6">Slide 6 of 18</a> · CoNSeP test_2 · Recorded Run</p>
+        <p class="note">Slide 2 plays in PowerPoint and appears as a still image in the PDF.</p>
+      </div>
+      <div class="oral-steps">
+        <figure><a href="static/figures/oral-seed.webp"><img src="static/figures/oral-seed.webp" alt="A single cell in the tissue is marked with a yellow ring." width="576" height="576" loading="lazy"></a><figcaption>Starting Point<span>1 Human Click</span></figcaption></figure>
+        <figure><a href="static/figures/oral-round1.webp"><img src="static/figures/oral-round1.webp" alt="The first automatic prompts cluster around the clicked cell and extend to the top of the field." width="576" height="576" loading="lazy"></a><figcaption>Round 1<span>32 Automatic Prompts</span></figcaption></figure>
+        <figure><a href="static/figures/oral-round3.webp"><img src="static/figures/oral-round3.webp" alt="The third round adds prompts along the bottom and right side of the image." width="576" height="576" loading="lazy"></a><figcaption>Round 3<span>61 Automatic Prompts</span></figcaption></figure>
+      </div>
     </div>
-</footer>
+  </section>
 
-<script>
-// ===== Copy BibTeX =====
-function copyBibtex() {
-    const text = document.getElementById('bibtexCode').textContent;
-    navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector('.copy-btn span');
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy', 2000);
-    });
-}
+  <section id="video">
+    <div class="wrap film chapter">
+      <div><h2>Chain-of-Prompts Video Demo</h2>
+        <p>Watch one click produce 81 masks on LIVECell. The English narration uses a synthetic voice.</p>
+        <nav class="js chapters" aria-label="Video chapters"><a href="#player" data-time="0">00:00 <span>CoNSeP · Three Clicks</span></a><a href="#player" data-time="24">00:24 <span>LIVECell · One Click</span></a><a href="#player" data-time="39.6">00:39 <span>Side-by-Side Results</span></a></nav>
+        <div class="links film-files">
+          <span><a href="static/CoP-Demo-EN.mp4">Narrated MP4</a><a href="static/CoP-Demo-EN.vtt" download>English Captions</a></span>
+          <span><a href="static/CoP-Demo.mp4">Silent MP4</a><a href="static/CoP-Demo.gif">GIF</a></span>
+        </div>
+      </div>
+      <figure class="narrated">
+      <video id="player" controls playsinline preload="none" poster="static/cover.webp" aria-label="Chain-of-Prompts demo with synthetic English narration">
+        <source src="static/CoP-Demo-EN.mp4" type="video/mp4">
+        <track default kind="chapters" label="Chapters" srclang="en" data-url="static/chapters.vtt">
+        <track kind="captions" label="English" srclang="en" data-url="static/CoP-Demo-EN.vtt">
+        <a href="static/CoP-Demo-EN.mp4">Download the narrated video</a>
+      </video>
+      <figcaption id="spoken" class="js">Do I need to click every cell?</figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="wrap end">
+    <section class="chapter" id="abstract"><h2>Abstract</h2><p>Cell instance segmentation models trained on <span class="keep">cell-specific</span> datasets suffer severe performance drops on <span class="keep">out-of-distribution</span> cell types, while interactive foundation models overcome this through <span class="keep">per-instance</span> prompting at a cost that is prohibitively expensive for histopathology images containing hundreds to thousands of densely packed instances.</p><p>We introduce Group Prompting, a new paradigm that shifts interactive segmentation from <span class="keep">per-instance</span> O(N) to <span class="keep">per-type</span> O(T), where a single click per cell type suffices to segment all instances of that type. Our key observation is that the frozen image encoder of the Segment Anything Model (SAM) already clusters <span class="keep">same-type</span> cells in its feature space before any prompt is given, and that this clustering holds across staining modalities without any training. Exploiting this property, we propose <span class="keep">Chain-of-Prompts</span> (CoP), a <span class="keep">training-free</span> framework that recursively expands a single user click by (1) identifying reliable <span class="keep">same-type</span> locations through <span class="keep">non-parametric</span> gating of <span class="keep">multi-scale</span> encoder features, and (2) selecting the most spatially distant reliable point as the next prompt to maximize coverage.</p><p>On eleven benchmarks, CoP generalizes to both unseen cell types and unseen imaging modalities without any adaptation: with one click per type, <span class="keep">SAM3 + CoP</span> retains over 90% of <span class="keep">per-instance</span> performance on three <span class="keep">cell-type-annotated</span> datasets while surpassing <span class="keep">fully-supervised</span> methods, and with one click per image it retains over 95% on eight datasets spanning both H&amp;E and <span class="keep">non-H&amp;E</span> imaging.</p></section>
+    <section class="chapter" id="code">
+      <div><h2>Code &amp; Data</h2><p>Run CoP on the supplied examples, reproduce the recorded comparisons or use the dataset instructions to prepare the benchmarks.</p></div>
+      <div class="links"><a href="https://github.com/shjo-april/Chain-of-Prompts">GitHub</a><a href="https://github.com/shjo-april/Chain-of-Prompts#-quick-start">Quick Start</a><a href="https://github.com/shjo-april/Chain-of-Prompts#-reproducing-the-hero-gif">Reproduce the Demo</a><a href="https://github.com/shjo-april/Chain-of-Prompts/blob/master/DATASETS.md">Dataset Guide</a></div>
+    </section>
+    <section class="chapter" id="bibtex">
+      <div class="heading"><h2>Citation</h2><div class="tools"><a download href="static/citation.bib">Download .bib</a><button class="js" id="copy">Copy BibTeX</button></div></div>
+      <pre><code id="bibtexCode">@InProceedings{Jo_2026_ACCV,
+    author    = {Jo, Sanghyun and Lee, Seo Jin and Hong, Seohyung and Gang, Yoorim and Kim, Hyeongsub and Seo, Hyungseok and Kim, Kyungsu},
+    title     = {One Click per Cell Type Suffices: Training-free Group Interaction for Cell Instance Segmentation},
+    booktitle = {Proceedings of the Asian Conference on Computer Vision (ACCV)},
+    month     = {December},
+    year      = {2026},
+    pages     = {471-486}
+}</code></pre><span class="sr" role="status" id="copy-state"></span>
+      <p class="note"><a href="https://openaccess.thecvf.com/content/ACCV2026/papers/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.pdf">ACCV 2026 Proceedings</a> · <a href="https://accv2026.org/conference-program/#oral-8">Oral Session 8: Segmentation &amp; Medical Imaging</a>. The <a href="https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6">program book</a> reports 36 oral presentations from 1,308 submissions (2.75%), with 373 papers accepted (28.5%). Also selected as one of 10 spotlight talks at <a href="https://asci.artificialintelligencepathology.org/#asci-spotlights">NeurIPS 2026 Workshop ASCI</a> (AI at Scale for Clinical Impact: Cancer Pathology Foundation Models). The workshop version is <span class="keep">non-archival</span>: it is not included in the workshop proceedings.</p>
+    </section>
+    <section class="ack"><h3>Acknowledgements</h3>
+      <p>We thank the SAM3 and µSAM teams for releasing their models and the dataset creators and annotators who made these comparisons possible.</p>
+    </section>
+  </div>
+</main>
+<script type="text/plain" id="cc">WEBVTT
 
-// ===== Copy e-mail on click =====
-// A click copies the address and shows "Copied"; without the Clipboard API (plain http) the mailto link opens instead.
-document.querySelectorAll('.copy-email').forEach(a => {
-    a.addEventListener('click', e => {
-        if (!navigator.clipboard) return;
-        e.preventDefault();
-        navigator.clipboard.writeText(a.textContent.trim()).then(() => {
-            a.classList.add('copied');
-            setTimeout(() => a.classList.remove('copied'), 1600);
-        });
-    });
-});
+00:00:00.000 --> 00:00:02.200
+Do I need to click every cell?
 
-// ===== Floating Nav =====
-const nav = document.getElementById('floatingNav');
-window.addEventListener('scroll', () => {
-    nav.classList.toggle('visible', window.scrollY > 520);
-});
+00:00:02.220 --> 00:00:04.950
+I click here. See those diamonds?
 
-// ===== Scroll Animations =====
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const delay = entry.target.dataset.delay || 0;
-            setTimeout(() => {
-                entry.target.classList.add('animate-in');
-            }, parseInt(delay));
-            observer.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+00:00:04.960 --> 00:00:07.980
+Chain-of-Prompts is finding similar cells.
 
-document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+00:00:08.080 --> 00:00:11.360
+Now I'll pick one cell of each remaining type.
+
+00:00:11.370 --> 00:00:13.420
+That's three clicks in all.
+
+00:00:13.640 --> 00:00:16.000
+SAM3 gives me three masks.
+
+00:00:16.010 --> 00:00:19.380
+With CoP, I get 191.
+
+00:00:19.820 --> 00:00:23.880
+SAM3 needs 212 clicks to match that score.
+
+00:00:24.100 --> 00:00:26.640
+Now let's try an unstained image.
+
+00:00:26.650 --> 00:00:29.720
+Watch the search spread from this single click.
+
+00:00:29.940 --> 00:00:32.320
+On the left, one mask.
+
+00:00:32.330 --> 00:00:34.800
+On the right, 81.
+
+00:00:35.390 --> 00:00:39.270
+This time, SAM3 catches up at 82 clicks.
+
+00:00:39.610 --> 00:00:44.780
+Across eleven datasets, that's 97.6% fewer clicks.
 </script>
+<script type="text/plain" id="vtt">WEBVTT
 
+00:00:00.000 --> 00:00:24.000
+CoNSeP · One Click per Cell Type
+
+00:00:24.000 --> 00:00:39.600
+LIVECell · One Click per Image
+
+00:00:39.600 --> 00:00:44.800
+Side-by-Side Results
+</script>
+<footer><div class="wrap"><a href="#top">Chain-of-Prompts</a><span><a href="https://openaccess.thecvf.com/content/ACCV2026/html/Jo_One_Click_per_Cell_Type_Suffices_Training-free_Group_Interaction_for_ACCV_2026_paper.html">ACCV 2026</a> · <a href="https://arxiv.org/abs/2605.29429">arXiv:2605.29429</a> · <a href="https://aibl.snu.ac.kr">SNU AIBL</a></span></div></footer>
 </body>
 </html>

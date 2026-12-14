@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.200
+Do I need to click every cell?
+
+00:00:02.220 --> 00:00:04.950
+I click here. See those diamonds?
+
+00:00:04.960 --> 00:00:07.980
+Chain-of-Prompts is finding similar cells.
+
+00:00:08.080 --> 00:00:11.360
+Now I'll pick one cell of each remaining type.
+
+00:00:11.370 --> 00:00:13.420
+That's three clicks in all.
+
+00:00:13.640 --> 00:00:16.000
+SAM3 gives me three masks.
+
+00:00:16.010 --> 00:00:19.380
+With CoP, I get 191.
+
+00:00:19.820 --> 00:00:23.880
+SAM3 needs 212 clicks to match that score.
+
+00:00:24.100 --> 00:00:26.640
+Now let's try an unstained image.
+
+00:00:26.650 --> 00:00:29.720
+Watch the search spread from this single click.
+
+00:00:29.940 --> 00:00:32.320
+On the left, one mask.
+
+00:00:32.330 --> 00:00:34.800
+On the right, 81.
+
+00:00:35.390 --> 00:00:39.270
+This time, SAM3 catches up at 82 clicks.
+
+00:00:39.610 --> 00:00:44.780
+Across eleven datasets, that's 97.6% fewer clicks.
