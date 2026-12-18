@@ -430,7 +430,7 @@
         n.replaceWith(fragment);
       }
       // Allow searches for project names that are absent from official titles.
-      const alias = {cop:'c2', d2r:'u1', rsepm:'preprint-1'}[query];
+      const alias = {cop:'c5', d2r:'c1', rsepm:'preprint-1'}[query];
       for (const entry of all('.citation')) {
         if (entry.dataset.short.toLowerCase() !== query && entry.parentNode.id !== alias) continue;
         const label = q('.ttl',entry);

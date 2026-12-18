@@ -704,7 +704,7 @@ h1,.brand{word-spacing:.064em}
  .cv #talks li{padding:3.4pt 0}
  .cv #publications .cv-item{padding-block:8.3pt}
  .cv #c7{break-before:page}
- .cv #publications .cv-item:nth-child(n+7){padding-block:7pt}
+ .cv #publications .cv-item:nth-child(n+7){padding-block:6pt}
  .cv #under-review .cv-item,.cv #preprints .cv-item{padding-block:4.7pt}
  .cv #awards{break-inside:avoid}
  .cv #talks li{line-height:1.4}

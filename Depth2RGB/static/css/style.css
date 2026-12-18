@@ -65,7 +65,9 @@ figcaption{margin-top:8px;text-align:center}
 .quick a{gap:7px;line-height:1.2;font-size:.92rem;font-weight:600}
 .quick a.paper{background:#134f5c;color:#fff;padding:9px 15px;border-radius:4px}
 .quick a.paper:hover{background:#0e414c;text-decoration:none}
-.status{font-size:.86rem;color:var(--muted);margin:0 0 6px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.86rem;color:var(--muted);margin:0 0 10px}
+.status .venue{padding:5px 11px;border-radius:3px;background:var(--teal);color:#fff;font-size:1rem;font-weight:700;letter-spacing:.01em;line-height:1.2;text-decoration:none}
+.status .venue:hover{background:var(--ink);color:#fff}
 .title-block{padding-block:clamp(23px,2vw,32px) clamp(18px,1.7vw,24px);border-bottom:1px solid var(--rule)}
 .headline{gap:clamp(25px,3.25vw,50px);align-items:center}
 h1{font-size:clamp(4rem,7.05vw,6rem);line-height:1.015;letter-spacing:-.052em;color:#103641;white-space:nowrap}
