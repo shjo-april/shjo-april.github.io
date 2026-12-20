@@ -157,7 +157,12 @@ select{padding:0 31px 0 13px;appearance:none;background:#fff url("data:image/svg
 .record-link{padding-left:14px;border-left:1px solid var(--rule);color:var(--muted)}
 .pub-links:empty{display:none}
 .pub-line:not(:has(.pub-links a)) .record-link{border:0;padding:0}
-.js .paper .more-facts{display:none}
+/* Cards show the metric line of the second layer; the venue's full name stays in the paper viewer. */
+.js .paper .more-facts{display:contents}
+.js .paper :is(.pub-venue,.pub-note:empty,.note-more){display:none}
+.js .paper .pub-note{margin-top:10px}
+html.compact.js .paper .pub-note{margin-top:6px}
+@media screen and (max-width:700px){.js .paper .pub-note{grid-column:1/-1;margin-top:0}}
 .more-facts{border-top:1px solid var(--rule);margin-top:18px;padding-top:15px;color:var(--muted);font-size:.91rem}
 .pub-note .role-tag{display:none}
 .pub-note{margin-top:4px}
