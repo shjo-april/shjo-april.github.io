@@ -131,17 +131,17 @@
     <div class="learning">
       <div class="learn-question">
         <h3>How Can a Frozen Model See a Missing Object?</h3>
-        <p>During training, <strong>depth injectors</strong> learn to move background features toward the features of a paired photo. The same frozen decoder can then read the dog and the sand as one scene.</p>
+        <p>During training, <strong>depth injectors</strong> learn to move background features toward the features of a paired photo. The same frozen decoder can then read the bear and the rock as one scene.</p>
         <p class="note">At inference, the paired photo is unnecessary. Only the background, reference and mask are given.</p>
       </div>
       <div class="learn-figure">
         <div><h4>Paired Example</h4>
-          <figure><img loading="lazy" src="static/paper/dog-input.jpg" alt="The placement mask marks where the dog will rest."><figcaption>Input Background (RGB) + Mask</figcaption></figure>
-          <figure><img loading="lazy" src="static/paper/dog-paired.jpg" alt="Paired photograph of the reclining dog. A photo like this is the training target and is not given at inference."><figcaption>Paired Scene (RGB)</figcaption></figure>
+          <figure><img loading="lazy" src="static/concept/bear-input.webp" alt="The placement mask marks where the bear will sit on the rock."><figcaption>Input Background (RGB) + Mask</figcaption></figure>
+          <figure><img loading="lazy" src="static/concept/bear-paired.webp" alt="Paired photograph of the teddy bear sitting on the rock. A photo like this is the training target and is not given at inference."><figcaption>Paired Scene (RGB)</figcaption></figure>
         </div>
         <div><h4>Same Frozen Decoder</h4>
-          <figure><img loading="lazy" src="static/concept/background-depth.webp" alt="Before feature correction the frozen decoder shows the beach alone."><figcaption>Without Injectors</figcaption></figure>
-          <figure><img loading="lazy" src="static/concept/composite-depth.webp" alt="With the depth injectors the same decoder produces the shape of the dog on the sand."><figcaption class="gain">+ D2R</figcaption></figure>
+          <figure><img loading="lazy" src="static/concept/bear-background-depth.webp" alt="Before feature correction the frozen decoder shows the empty rock."><figcaption>Without Injectors</figcaption></figure>
+          <figure><img loading="lazy" src="static/concept/bear-composite-depth.webp" alt="With the depth injectors the same decoder produces the shape of the bear on the rock."><figcaption class="gain">+ D2R</figcaption></figure>
         </div>
       </div>
     </div>
